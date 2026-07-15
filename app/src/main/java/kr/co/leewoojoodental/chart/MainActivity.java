@@ -79,10 +79,35 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        webView.loadUrl("file:///android_asset/clinic_app.html");
+        loadClinicApp();
 
         if(selectedTreeUri==null){
             webView.postDelayed(this::showFirstFolderDialog, 900);
+        }
+    }
+
+    private String readAssetText(String name) throws Exception {
+        try(InputStream in=getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+            byte[] buffer=new byte[32768];
+            int n;
+            while((n=in.read(buffer))>0)out.write(buffer,0,n);
+            return out.toString(StandardCharsets.UTF_8.name());
+        }
+    }
+
+    private void loadClinicApp(){
+        try{
+            String html=readAssetText("clinic_app.html");
+            String patch=readAssetText("clinic_patch.js");
+            String marker="<script id=\"integratedState\"";
+            int index=html.indexOf(marker);
+            if(index<0)throw new Exception("앱 화면 삽입 위치를 찾지 못했습니다.");
+            String inline="<script id=\"clinicPatchRuntime\">"+patch+"</script>\n";
+            html=html.substring(0,index)+inline+html.substring(index);
+            webView.loadDataWithBaseURL("file:///android_asset/",html,"text/html","UTF-8",null);
+        }catch(Exception e){
+            Toast.makeText(this,"앱 화면을 열지 못했습니다: "+e.getMessage(),Toast.LENGTH_LONG).show();
+            webView.loadUrl("file:///android_asset/clinic_app.html");
         }
     }
 
