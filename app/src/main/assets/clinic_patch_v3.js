@@ -81,3 +81,12 @@ function bind(){
 if(document.readyState==='loading')EventTarget.prototype.addEventListener.call(document,'DOMContentLoaded',bind,{once:true});else bind();
 setTimeout(bind,300);
 })();
+
+/* V4: LOCATION FDI 십자가 및 내원경위 소개·광고·기타 입력 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV4Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV4Loader';
+  script.src='clinic_patch_v4.js';
+  document.head.appendChild(script);
+})();
