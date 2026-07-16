@@ -117,3 +117,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v9.js';
   document.head.appendChild(script);
 })();
+
+/* V10: LOCATION FDI 사분면 표시, 긴 차팅 다음 줄 연속, 글자 3단계 확대 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV10Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV10Loader';
+  script.src='clinic_patch_v10.js';
+  document.head.appendChild(script);
+})();
