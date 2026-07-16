@@ -108,3 +108,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v6.js';
   document.head.appendChild(script);
 })();
+
+/* V7: 견적 화면에서 동의·치료계획으로 돌아가기 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV7Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV7Loader';
+  script.src='clinic_patch_v7.js';
+  document.head.appendChild(script);
+})();
