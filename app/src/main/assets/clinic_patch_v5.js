@@ -23,6 +23,7 @@ nativeAdd('message',event=>{
 function installChartV5(){
   if(window.__LJW_CHART_V5_PATCHED__)return;
   const doc=document;
+  const cloneLocal=value=>{try{return JSON.parse(JSON.stringify(value));}catch(_){return null;}};
   const arrival=doc.querySelector('.arrival');
   const pageButtons=doc.getElementById('pageButtons');
   const workspace=doc.querySelector('.workspace');
@@ -43,7 +44,7 @@ function installChartV5(){
 /* 자동 추가되는 진료기록 페이지 */
 .page[data-ljw-extra-record="1"] .record-sheet{padding:4mm 3mm 1.2mm!important}
 .page[data-ljw-extra-record="1"] .record{height:100%!important;position:relative;border-left:.2mm solid #b8d3d5!important;border-right:.2mm solid #b8d3d5!important;border-bottom:.2mm solid #b8d3d5!important;background:#fff!important}
-.page[data-ljw-extra-record="1"] .record-head{height:9mm!important;display:grid!important;grid-template-columns:12% 12% 52% 12% 12%!important;background:#eaf5f6!important;color:#087780!important;font-size:8.5pt!important;font-weight:900!important;text-align:center!important;align-items:center!important;border-bottom:.28mm solid #59aeb4!important}
+.page[data-ljw-extra-record="1"] .record-head{height:9mm!important;display:grid!important;grid-template-columns:12% 12% 52% 12% 12%!important;background:#eaf5f6!important;color:#087780!important;font-size:7.5pt!important;font-weight:900!important;text-align:center!important;align-items:center!important;border-bottom:.28mm solid #59aeb4!important}
 .page[data-ljw-extra-record="1"] .record-head>div{height:100%;display:flex;align-items:center;justify-content:center;border-right:.2mm solid #76b8bd!important}.page[data-ljw-extra-record="1"] .record-head>div:last-child{border-right:0!important}
 .page[data-ljw-extra-record="1"] .record-body{position:absolute;top:9mm;left:0;right:0;bottom:0;background-image:linear-gradient(to right,transparent 0,transparent calc(12% - .1mm),#86bec2 calc(12% - .1mm),#86bec2 calc(12% + .1mm),transparent calc(12% + .1mm),transparent calc(18% - .08mm),#b5d4d6 calc(18% - .08mm),#b5d4d6 calc(18% + .08mm),transparent calc(18% + .08mm),transparent calc(24% - .1mm),#86bec2 calc(24% - .1mm),#86bec2 calc(24% + .1mm),transparent calc(24% + .1mm),transparent calc(76% - .1mm),#86bec2 calc(76% - .1mm),#86bec2 calc(76% + .1mm),transparent calc(76% + .1mm),transparent calc(88% - .1mm),#86bec2 calc(88% - .1mm),#86bec2 calc(88% + .1mm),transparent calc(88% + .1mm)),repeating-linear-gradient(to bottom,transparent 0,transparent 8.78mm,#b9d5d7 8.78mm,#b9d5d7 9mm)!important}
 .page[data-ljw-extra-record="1"] .record-body::after{content:"";position:absolute;left:12%;width:12%;top:0;bottom:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent 4.36mm,#a9cbce 4.36mm,#a9cbce 4.54mm,transparent 4.54mm,transparent 9mm)!important}
@@ -95,7 +96,7 @@ function installChartV5(){
   function saveState(){
     const clean={version:1,pages:state.pages.map(page=>({id:String(page.id),strokes:page.strokes}))};
     tag.textContent=JSON.stringify(clean).replace(/<\//g,'<\\/');
-    window.__LJW_EXTRA_RECORD_DATA__=clone(clean);
+    window.__LJW_EXTRA_RECORD_DATA__=cloneLocal(clean);
   }
   function pageState(id){return state.pages.find(page=>String(page.id)===String(id));}
   function toolbarMode(){return doc.getElementById('panMode')?.classList.contains('active')?'pan':'draw';}
