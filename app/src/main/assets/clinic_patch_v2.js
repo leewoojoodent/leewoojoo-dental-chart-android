@@ -178,3 +178,12 @@ function bind(){
 if(document.readyState==='loading')EventTarget.prototype.addEventListener.call(document,'DOMContentLoaded',bind,{once:true});else bind();
 setTimeout(bind,250);
 })();
+
+/* V3: 전체 글자 1pt 확대 및 첨부 양식과 같은 진료기록 표 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV3Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV3Loader';
+  script.src='clinic_patch_v3.js';
+  document.head.appendChild(script);
+})();
