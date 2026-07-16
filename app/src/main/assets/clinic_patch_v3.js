@@ -126,3 +126,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v10.js';
   document.head.appendChild(script);
 })();
+
+/* V11: FDI 방향 교정 및 술식별 마취 자동입력 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV11Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV11Loader';
+  script.src='clinic_patch_v11.js';
+  document.head.appendChild(script);
+})();
