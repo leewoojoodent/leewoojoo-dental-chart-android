@@ -90,3 +90,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v4.js';
   document.head.appendChild(script);
 })();
+
+/* V5: 내원경위 간격 보정 및 진료기록 페이지 자동 추가 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV5Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV5Loader';
+  script.src='clinic_patch_v5.js';
+  document.head.appendChild(script);
+})();
