@@ -117,3 +117,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v7.js';
   document.head.appendChild(script);
 })();
+
+/* V8: 오늘 치료에서 네를 누른 뒤 멈추는 문제 수정 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV8Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV8Loader';
+  script.src='clinic_patch_v8.js';
+  document.head.appendChild(script);
+})();
