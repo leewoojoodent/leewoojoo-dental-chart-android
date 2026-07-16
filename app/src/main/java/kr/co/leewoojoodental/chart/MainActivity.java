@@ -47,6 +47,8 @@ public class MainActivity extends Activity {
     private static final int REQUEST_PATIENT_ROOT = 4101;
     private static final String PREFS = "clinic_prefs";
     private static final String KEY_ROOT_URI = "patient_root_uri";
+    private static final String APP_EXTENSION = ".lwjchart";
+    private static final String APP_MIME = "application/vnd.leewoojoodental.chart";
     private WebView webView;
     private Uri selectedTreeUri;
 
@@ -79,36 +81,84 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        loadClinicApp();
+        loadFromIntentOrDefault(getIntent());
 
         if(selectedTreeUri==null){
             webView.postDelayed(this::showFirstFolderDialog, 900);
         }
     }
 
-    private String readAssetText(String name) throws Exception {
-        try(InputStream in=getAssets().open(name);java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+    @Override protected void onNewIntent(Intent intent){
+        super.onNewIntent(intent);
+        setIntent(intent);
+        loadFromIntentOrDefault(intent);
+    }
+
+    private byte[] readAll(InputStream in) throws Exception {
+        try(InputStream input=in;java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
             byte[] buffer=new byte[32768];
             int n;
-            while((n=in.read(buffer))>0)out.write(buffer,0,n);
-            return out.toString(StandardCharsets.UTF_8.name());
+            while((n=input.read(buffer))>0)out.write(buffer,0,n);
+            return out.toByteArray();
+        }
+    }
+
+    private String readAssetText(String name) throws Exception {
+        return new String(readAll(getAssets().open(name)),StandardCharsets.UTF_8);
+    }
+
+    private String readUriText(Uri uri) throws Exception {
+        InputStream in=getContentResolver().openInputStream(uri);
+        if(in==null)throw new Exception("차트 파일을 열 수 없습니다.");
+        return new String(readAll(in),StandardCharsets.UTF_8);
+    }
+
+    private String prepareClinicHtml(String source) throws Exception {
+        String html=source==null?"":source;
+        String patch=readAssetText("clinic_patch.js");
+        String patchV2=readAssetText("clinic_patch_v2.js");
+        html=html.replaceFirst("(?is)<script\\s+id=[\"']clinicPatchRuntime[\"'][^>]*>.*?</script>\\s*","");
+        html=html.replaceFirst("(?is)<script\\s+id=[\"']clinicPatchV2Runtime[\"'][^>]*>.*?</script>\\s*","");
+        String marker="<script id=\"integratedState\"";
+        int index=html.indexOf(marker);
+        String inline="<script id=\"clinicPatchRuntime\">"+patch+"</script>\n"
+                +"<script id=\"clinicPatchV2Runtime\">"+patchV2+"</script>\n";
+        if(index>=0)return html.substring(0,index)+inline+html.substring(index);
+        int headEnd=html.toLowerCase().indexOf("</head>");
+        if(headEnd>=0)return html.substring(0,headEnd)+inline+html.substring(headEnd);
+        throw new Exception("지원하지 않는 차트 파일입니다.");
+    }
+
+    private void loadClinicHtml(String html){
+        try{
+            webView.loadDataWithBaseURL("file:///android_asset/",prepareClinicHtml(html),"text/html","UTF-8",null);
+        }catch(Exception e){
+            Toast.makeText(this,"차트를 열지 못했습니다: "+e.getMessage(),Toast.LENGTH_LONG).show();
+            loadClinicApp();
         }
     }
 
     private void loadClinicApp(){
         try{
-            String html=readAssetText("clinic_app.html");
-            String patch=readAssetText("clinic_patch.js");
-            String marker="<script id=\"integratedState\"";
-            int index=html.indexOf(marker);
-            if(index<0)throw new Exception("앱 화면 삽입 위치를 찾지 못했습니다.");
-            String inline="<script id=\"clinicPatchRuntime\">"+patch+"</script>\n";
-            html=html.substring(0,index)+inline+html.substring(index);
-            webView.loadDataWithBaseURL("file:///android_asset/",html,"text/html","UTF-8",null);
+            loadClinicHtml(readAssetText("clinic_app.html"));
         }catch(Exception e){
             Toast.makeText(this,"앱 화면을 열지 못했습니다: "+e.getMessage(),Toast.LENGTH_LONG).show();
             webView.loadUrl("file:///android_asset/clinic_app.html");
         }
+    }
+
+    private void loadFromIntentOrDefault(Intent intent){
+        Uri uri=intent==null?null:intent.getData();
+        if(uri!=null && Intent.ACTION_VIEW.equals(intent.getAction())){
+            try{
+                loadClinicHtml(readUriText(uri));
+                Toast.makeText(this,"앱 전용 차트를 열었습니다.",Toast.LENGTH_SHORT).show();
+                return;
+            }catch(Exception e){
+                Toast.makeText(this,"차트 파일 열기 실패: "+e.getMessage(),Toast.LENGTH_LONG).show();
+            }
+        }
+        loadClinicApp();
     }
 
     private void showFirstFolderDialog(){
@@ -220,6 +270,44 @@ public class MainActivity extends Activity {
         try(OutputStream out=getContentResolver().openOutputStream(uri,"w")){if(out==null)throw new Exception("파일 열기 실패");out.write(bytes);out.flush();}
     }
 
+    private void writeBytesReplacing(Uri dir,String fileName,String mime,byte[] bytes) throws Exception {
+        String target=safe(fileName,"환자차트"+APP_EXTENSION);
+        Uri uri=findChild(dir,target);
+        if(uri==null){
+            uri=DocumentsContract.createDocument(getContentResolver(),dir,mime==null||mime.isEmpty()?APP_MIME:mime,target);
+            if(uri==null)throw new Exception("파일 생성 실패: "+target);
+        }
+        try(OutputStream out=getContentResolver().openOutputStream(uri,"rwt")){
+            if(out==null)throw new Exception("파일 열기 실패");
+            out.write(bytes);out.flush();
+            return;
+        }catch(Exception first){
+            try{DocumentsContract.deleteDocument(getContentResolver(),uri);}catch(Exception ignored){}
+            Uri recreated=DocumentsContract.createDocument(getContentResolver(),dir,mime==null||mime.isEmpty()?APP_MIME:mime,target);
+            if(recreated==null)throw first;
+            try(OutputStream out=getContentResolver().openOutputStream(recreated,"w")){
+                if(out==null)throw new Exception("파일 열기 실패");
+                out.write(bytes);out.flush();
+            }
+        }
+    }
+
+    private JSONObject savePatientRecordInternal(String base64,String fileName,String mime,String patientName,String chartNo){
+        JSONObject obj=new JSONObject();
+        try{
+            if(selectedTreeUri==null){obj.put("ok",false);obj.put("needsFolder",true);obj.put("message","환자 폴더를 먼저 설정해 주세요.");return obj;}
+            byte[] data=Base64.decode(base64,Base64.DEFAULT);
+            String[] id=inferIdentity(fileName,patientName,chartNo);
+            Uri patientRoot=ensurePatientRoot();
+            Uri patientDir=ensureDir(patientRoot,id[0]+"_"+id[1]);
+            String target=id[0]+"_"+id[1]+APP_EXTENSION;
+            writeBytesReplacing(patientDir,target,APP_MIME,data);
+            obj.put("ok",true);
+            obj.put("message",id[0]+"_"+id[1]+" 앱 전용 차트를 자동 저장했습니다.");
+        }catch(Exception e){try{obj.put("ok",false);obj.put("message",e.getMessage()==null?"저장 실패":e.getMessage());}catch(Exception ignored){}}
+        return obj;
+    }
+
     private JSONObject savePatientFileInternal(String base64,String fileName,String mime,String patientName,String chartNo){
         JSONObject obj=new JSONObject();
         try{
@@ -236,11 +324,16 @@ public class MainActivity extends Activity {
                         String entry=e.getName().replace('\\','/'); String base=entry.substring(entry.lastIndexOf('/')+1);
                         if(base.isEmpty())continue;
                         java.io.ByteArrayOutputStream bout=new java.io.ByteArrayOutputStream(); int n; while((n=zin.read(buffer))>0)bout.write(buffer,0,n);
-                        String emime=base.toLowerCase().endsWith(".pdf")?"application/pdf":base.toLowerCase().endsWith(".html")?"text/html":"application/octet-stream";
-                        writeBytes(patientDir,base,emime,bout.toByteArray()); count++;
+                        if(base.toLowerCase().endsWith(".html")){
+                            writeBytesReplacing(patientDir,id[0]+"_"+id[1]+APP_EXTENSION,APP_MIME,bout.toByteArray());
+                        }else{
+                            String emime=base.toLowerCase().endsWith(".pdf")?"application/pdf":"application/octet-stream";
+                            writeBytes(patientDir,base,emime,bout.toByteArray());
+                        }
+                        count++;
                     }
                 }
-                obj.put("ok",true);obj.put("message",id[0]+"_"+id[1]+" 폴더에 "+count+"개 파일을 저장했습니다.");
+                obj.put("ok",true);obj.put("message",id[0]+"_"+id[1]+" 폴더에 앱 전용 차트와 PDF를 저장했습니다.");
             }else{
                 writeBytes(patientDir,fileName,mime,data);
                 obj.put("ok",true);obj.put("message",id[0]+"_"+id[1]+" 폴더에 저장했습니다.");
@@ -257,6 +350,9 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String savePatientFile(String base64,String fileName,String mime,String patientName,String chartNo){
             return savePatientFileInternal(base64,fileName,mime,patientName,chartNo).toString();
+        }
+        @JavascriptInterface public String savePatientRecord(String base64,String fileName,String mime,String patientName,String chartNo){
+            return savePatientRecordInternal(base64,fileName,mime,patientName,chartNo).toString();
         }
         @JavascriptInterface public void showToast(String message){runOnUiThread(()->Toast.makeText(MainActivity.this,message,Toast.LENGTH_SHORT).show());}
         @JavascriptInterface public void printPdf(String base64,String title){
