@@ -1,4 +1,15 @@
 (()=>{
+  try{
+    if(!window.__LJW_CLINIC_PATCH_V0_BOOTED__){
+      const xhr=new XMLHttpRequest();
+      xhr.open('GET','clinic_patch_v0.js',false);
+      xhr.send(null);
+      if(xhr.status===0||(xhr.status>=200&&xhr.status<300))(0,eval)(xhr.responseText);
+    }
+  }catch(err){console.warn('앱 전용 차트 사전 저장 기능 로드 실패',err);}
+})();
+
+(()=>{
 'use strict';
 if(window.__LJW_CLINIC_PATCH_V2_BOOTED__)return;
 window.__LJW_CLINIC_PATCH_V2_BOOTED__=true;
