@@ -100,15 +100,6 @@ setTimeout(bind,300);
   document.head.appendChild(script);
 })();
 
-/* V6: 지우개 2배 확대 및 치료확정 오늘치료 차트 자동입력 */
-(()=>{
-  if(document.getElementById('ljwClinicPatchV6Loader'))return;
-  const script=document.createElement('script');
-  script.id='ljwClinicPatchV6Loader';
-  script.src='clinic_patch_v6.js';
-  document.head.appendChild(script);
-})();
-
 /* V7: 견적 화면에서 동의·치료계획으로 돌아가기 */
 (()=>{
   if(document.getElementById('ljwClinicPatchV7Loader'))return;
@@ -118,11 +109,11 @@ setTimeout(bind,300);
   document.head.appendChild(script);
 })();
 
-/* V8: 오늘 치료에서 네를 누른 뒤 멈추는 문제 수정 */
+/* V9: 멈춤 없는 오늘치료 직접 차팅 및 진료별 FDI 묶음 */
 (()=>{
-  if(document.getElementById('ljwClinicPatchV8Loader'))return;
+  if(document.getElementById('ljwClinicPatchV9Loader'))return;
   const script=document.createElement('script');
-  script.id='ljwClinicPatchV8Loader';
-  script.src='clinic_patch_v8.js';
+  script.id='ljwClinicPatchV9Loader';
+  script.src='clinic_patch_v9.js';
   document.head.appendChild(script);
 })();
