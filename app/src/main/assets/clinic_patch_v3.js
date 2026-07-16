@@ -135,3 +135,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v11.js';
   document.head.appendChild(script);
 })();
+
+/* V12: Inlay도 술식별 마취 자동입력에 포함 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV12Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV12Loader';
+  script.src='clinic_patch_v12.js';
+  document.head.appendChild(script);
+})();
