@@ -99,3 +99,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v5.js';
   document.head.appendChild(script);
 })();
+
+/* V6: 지우개 2배 확대 및 치료확정 오늘치료 차트 자동입력 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV6Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV6Loader';
+  script.src='clinic_patch_v6.js';
+  document.head.appendChild(script);
+})();
