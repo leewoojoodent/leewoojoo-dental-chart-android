@@ -16,7 +16,7 @@ function installChartV3(){
 /* 첨부 원본처럼 진료기록을 페이지 처음부터 끝까지 동일한 줄 간격으로 배치 */
 .page[data-page="3"] .record-sheet,.page[data-page="4"] .record-sheet{padding:4mm 3mm 1.2mm!important}
 .page[data-page="3"] .record,.page[data-page="4"] .record{height:100%!important;border-left:.2mm solid #b8d3d5!important;border-right:.2mm solid #b8d3d5!important;border-bottom:.2mm solid #b8d3d5!important;background:#fff!important}
-.page[data-page="3"] .record-head,.page[data-page="4"] .record-head{height:9mm!important;grid-template-columns:12% 12% 52% 12% 12%!important;background:#eaf5f6!important;color:#087780!important;font-size:8.5pt!important;font-weight:900!important;border-bottom:.28mm solid #59aeb4!important}
+.page[data-page="3"] .record-head,.page[data-page="4"] .record-head{height:9mm!important;grid-template-columns:12% 12% 52% 12% 12%!important;background:#eaf5f6!important;color:#087780!important;font-size:7.5pt!important;font-weight:900!important;border-bottom:.28mm solid #59aeb4!important}
 .page[data-page="3"] .record-head>div,.page[data-page="4"] .record-head>div{border-right:.2mm solid #76b8bd!important}
 .page[data-page="3"] .record-body,.page[data-page="4"] .record-body{top:9mm!important;left:0!important;right:0!important;bottom:0!important;background-image:
  linear-gradient(to right,transparent 0,transparent calc(12% - .1mm),#86bec2 calc(12% - .1mm),#86bec2 calc(12% + .1mm),transparent calc(12% + .1mm),transparent calc(18% - .08mm),#b5d4d6 calc(18% - .08mm),#b5d4d6 calc(18% + .08mm),transparent calc(18% + .08mm),transparent calc(24% - .1mm),#86bec2 calc(24% - .1mm),#86bec2 calc(24% + .1mm),transparent calc(24% + .1mm),transparent calc(76% - .1mm),#86bec2 calc(76% - .1mm),#86bec2 calc(76% + .1mm),transparent calc(76% + .1mm),transparent calc(88% - .1mm),#86bec2 calc(88% - .1mm),#86bec2 calc(88% + .1mm),transparent calc(88% + .1mm)),
@@ -26,7 +26,7 @@ function installChartV3(){
 /* 구형 입력식 진료기록에도 같은 양식을 적용 */
 .page[data-page="3"] .record-page-title,.page[data-page="4"] .record-page-title,.page[data-page="3"] .footer-note,.page[data-page="4"] .footer-note{display:none!important}
 .page[data-page="3"] .page-content,.page[data-page="4"] .page-content{padding:4mm 3mm 1.2mm!important}
-.page[data-page="3"] .record-header,.page[data-page="4"] .record-header{height:9mm!important;grid-template-columns:12% 12% 52% 12% 12%!important;background:#eaf5f6!important;color:#087780!important;font-size:8.5pt!important;border-color:#76b8bd!important}
+.page[data-page="3"] .record-header,.page[data-page="4"] .record-header{height:9mm!important;grid-template-columns:12% 12% 52% 12% 12%!important;background:#eaf5f6!important;color:#087780!important;font-size:7.5pt!important;border-color:#76b8bd!important}
 .page[data-page="3"] .record-table,.page[data-page="4"] .record-table{height:calc(100% - 9mm)!important;display:grid!important;grid-template-rows:repeat(29,1fr)!important;border-color:#b8d3d5!important}
 .page[data-page="3"] .record-row,.page[data-page="4"] .record-row{min-height:0!important;grid-template-columns:12% 12% 52% 12% 12%!important;border-bottom:.2mm solid #b9d5d7!important}
 .page[data-page="3"] .record-row>div,.page[data-page="4"] .record-row>div{border-right:.2mm solid #86bec2!important;padding:.7mm!important}
@@ -52,7 +52,7 @@ function installChartV3(){
 
   /* 차트 안의 모든 표시 글자를 현재 크기에서 정확히 1pt 키웁니다. */
   function enlargeOnePoint(root){
-    const nodes=[root,...root.querySelectorAll?.('*')||[]];
+    const nodes=[root,...(root.querySelectorAll?.('*')||[])];
     nodes.forEach(el=>{
       if(!(el instanceof HTMLElement)||el.dataset.ljwFontPlusOne==='1')return;
       if(['SCRIPT','STYLE','CANVAS','SVG','PATH','BR','HR','IFRAME'].includes(el.tagName))return;
