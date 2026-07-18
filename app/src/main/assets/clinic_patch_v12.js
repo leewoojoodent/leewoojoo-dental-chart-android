@@ -59,3 +59,19 @@ function bind(){
 if(document.readyState==='loading')EventTarget.prototype.addEventListener.call(document,'DOMContentLoaded',bind,{once:true});else bind();
 setTimeout(bind,850);
 })();
+
+/* V14: 실제 입력칸 키보드 우선 표시 및 설문 상세내용 키보드·S펜 입력 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV14HelperLoader'))return;
+  const helper=document.createElement('script');
+  helper.id='ljwClinicPatchV14HelperLoader';
+  helper.src='clinic_patch_v14_helper.js';
+  helper.onload=()=>{
+    if(document.getElementById('ljwClinicPatchV14Loader'))return;
+    const script=document.createElement('script');
+    script.id='ljwClinicPatchV14Loader';
+    script.src='clinic_patch_v14.js';
+    document.head.appendChild(script);
+  };
+  document.head.appendChild(helper);
+})();
