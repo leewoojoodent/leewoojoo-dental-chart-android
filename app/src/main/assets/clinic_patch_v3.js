@@ -144,3 +144,12 @@ setTimeout(bind,300);
   script.src='clinic_patch_v12.js';
   document.head.appendChild(script);
 })();
+
+/* V13: Crown 마취 보강 및 입력란별 키패드·문자 키보드 우선 표시 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV13Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV13Loader';
+  script.src='clinic_patch_v13.js';
+  document.head.appendChild(script);
+})();
