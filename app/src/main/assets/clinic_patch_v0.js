@@ -18,6 +18,7 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
   const referralDetails=parseTag(parsed,'#ljwReferralData',data.referralDetails||{})||{};
   const extraRecordPages=parseTag(parsed,'#ljwExtraRecordData',data.extraRecordPages||{})||{};
   const typedRecords=parseTag(parsed,'#ljwTypedRecordData',data.typedRecords||{})||{};
+  const surveyDetails=parseTag(parsed,'#ljwSurveyDetailData',data.surveyDetails||{})||{};
   const chartState={
     meta,
     strokes:data.strokes||{},
@@ -26,9 +27,10 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
     signatureStrokes:Array.isArray(signatureStrokes)?signatureStrokes:[],
     referralDetails:{intro:String(referralDetails.intro||''),ad:String(referralDetails.ad||meta.referralAd||''),other:String(referralDetails.other||'')},
     extraRecordPages,
-    typedRecords
+    typedRecords,
+    surveyDetails
   };
-  const chartReturnPayload={source:'leewoojoo-electronic-chart',version:11,patientName:meta.patientName||'',residentNumber:meta.residentNumber||'',address:meta.address||'',visitDate:meta.visitDate||'',chartNumber:meta.chartNumber||'',chartState,transferredAt:new Date().toISOString()};
+  const chartReturnPayload={source:'leewoojoo-electronic-chart',version:12,patientName:meta.patientName||'',residentNumber:meta.residentNumber||'',address:meta.address||'',visitDate:meta.visitDate||'',chartNumber:meta.chartNumber||'',chartState,transferredAt:new Date().toISOString()};
   const clone=document.documentElement.cloneNode(true);
   clone.querySelectorAll('iframe').forEach(frame=>frame.removeAttribute('src'));
   const stateTag=clone.querySelector('#integratedState');
