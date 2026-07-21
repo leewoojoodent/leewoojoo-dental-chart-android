@@ -19,6 +19,8 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
   const extraRecordPages=parseTag(parsed,'#ljwExtraRecordData',data.extraRecordPages||{})||{};
   const typedRecords=parseTag(parsed,'#ljwTypedRecordData',data.typedRecords||{})||{};
   const surveyDetails=parseTag(parsed,'#ljwSurveyDetailData',data.surveyDetails||{})||{};
+  const fieldInkData=parseTag(parsed,'#ljwFieldInkData',data.fieldInkData||{})||{};
+  const surveyV16=parseTag(parsed,'#ljwSurveyV16Data',data.surveyV16||{})||{};
   const chartState={
     meta,
     strokes:data.strokes||{},
@@ -28,9 +30,11 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
     referralDetails:{intro:String(referralDetails.intro||''),ad:String(referralDetails.ad||meta.referralAd||''),other:String(referralDetails.other||'')},
     extraRecordPages,
     typedRecords,
-    surveyDetails
+    surveyDetails,
+    fieldInkData,
+    surveyV16
   };
-  const chartReturnPayload={source:'leewoojoo-electronic-chart',version:12,patientName:meta.patientName||'',residentNumber:meta.residentNumber||'',address:meta.address||'',visitDate:meta.visitDate||'',chartNumber:meta.chartNumber||'',chartState,transferredAt:new Date().toISOString()};
+  const chartReturnPayload={source:'leewoojoo-electronic-chart',version:13,patientName:meta.patientName||'',residentNumber:meta.residentNumber||'',address:meta.address||'',visitDate:meta.visitDate||'',chartNumber:meta.chartNumber||'',chartState,transferredAt:new Date().toISOString()};
   const clone=document.documentElement.cloneNode(true);
   clone.querySelectorAll('iframe').forEach(frame=>frame.removeAttribute('src'));
   const stateTag=clone.querySelector('#integratedState');
