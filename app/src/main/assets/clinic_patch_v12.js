@@ -75,3 +75,12 @@ setTimeout(bind,850);
   };
   document.head.appendChild(helper);
 })();
+
+/* V15: 입력창 내장 터치 키보드 및 전체 진료기록 차팅 버튼 */
+(()=>{
+  if(document.getElementById('ljwClinicPatchV15Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV15Loader';
+  script.src='clinic_patch_v15.js';
+  document.head.appendChild(script);
+})();
