@@ -70,16 +70,21 @@ function installChartV16Input(){
   function referralKey(){const title=String((doc.getElementById('ljwReferralTitleV4')||doc.getElementById('ljwReferralTitle'))?.textContent||'');if(title.includes('광고'))return 'referral_ad';if(title.includes('기타'))return 'referral_other';return 'referral_intro';}
   function attachReferralInk(){
     const modal=doc.getElementById('ljwReferralModalV4')||doc.getElementById('ljwReferralModal');
-    const card=modal?.querySelector('.referral-card-v4,.referral-card');if(!modal||!card)return;
+    const card=modal?.querySelector('.referral-card-v4,.referral-card');if(!modal||!card)return null;
     let api=card.__ljwV16InkApi;
     if(!api){const actions=card.querySelector('.referral-actions-v4,.referral-actions');api=createInkBox(doc.createElement('div'),referralKey);if(api&&actions){card.insertBefore(api.wrap,actions);card.__ljwV16InkApi=api;actions.querySelector('#ljwReferralApplyV4,#ljwReferralApply')?.addEventListener('click',()=>api.commit(),true);}}
-    if(modal.classList.contains('open'))api?.load();
+    return {modal,api};
   }
-  attachReferralInk();
+  let mainWasOpen=false,referralWasOpen=false;
   const observer=new MutationObserver(()=>{
-    if(mainModal.classList.contains('open'))mainBox?.load();
-    attachReferralInk();
+    const mainOpen=mainModal.classList.contains('open');
+    if(mainOpen&&!mainWasOpen)mainBox?.load();
+    mainWasOpen=mainOpen;
+    const referral=attachReferralInk();const referralOpen=!!referral?.modal?.classList.contains('open');
+    if(referralOpen&&!referralWasOpen)referral?.api?.load();
+    referralWasOpen=referralOpen;
   });
+  attachReferralInk();
   observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   saveState();
 }
