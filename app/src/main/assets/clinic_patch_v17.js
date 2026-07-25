@@ -8,4 +8,11 @@ window.__LJW_CLINIC_PATCH_V17_BOOTED__=true;
   script.src=src;
   document.head.appendChild(script);
 });
+setTimeout(()=>{
+  if(document.getElementById('ljwClinicPatchV18HandwritingLoader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV18HandwritingLoader';
+  script.src='clinic_patch_v18_handwriting.js';
+  document.head.appendChild(script);
+},420);
 })();
