@@ -15,4 +15,11 @@ setTimeout(()=>{
   script.src='clinic_patch_v16.js';
   document.head.appendChild(script);
 },250);
+setTimeout(()=>{
+  if(document.getElementById('ljwClinicPatchV17Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV17Loader';
+  script.src='clinic_patch_v17.js';
+  document.head.appendChild(script);
+},650);
 })();
