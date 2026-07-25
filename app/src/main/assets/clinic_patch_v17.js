@@ -15,4 +15,11 @@ setTimeout(()=>{
   script.src='clinic_patch_v18_handwriting.js';
   document.head.appendChild(script);
 },420);
+setTimeout(()=>{
+  if(document.getElementById('ljwClinicPatchV19StayRecordsLoader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV19StayRecordsLoader';
+  script.src='clinic_patch_v19_stay_records.js';
+  document.head.appendChild(script);
+},760);
 })();
