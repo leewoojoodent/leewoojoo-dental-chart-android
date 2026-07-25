@@ -85,9 +85,11 @@ function installChartV18Handwriting(){
     appButton.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();appMode();});
     handButton.addEventListener('pointerdown',event=>{event.preventDefault();event.stopPropagation();handwritingMode();});
     input.addEventListener('focus',()=>{if(modal.classList.contains('ljw-v18-system-mode'))setTimeout(showNativeKeyboard,50);});
+    let wasOpen=modal.classList.contains('open');
     const observer=new MutationObserver(()=>{
-      if(!modal.classList.contains('open'))return;
-      appMode();
+      const isOpen=modal.classList.contains('open');
+      if(isOpen&&!wasOpen)appMode();
+      wasOpen=isOpen;
     });
     observer.observe(modal,{attributes:true,attributeFilter:['class']});
     appMode();
@@ -103,11 +105,11 @@ function installChartV18Handwriting(){
     });
     const referralModal=doc.getElementById('ljwReferralModalV4')||doc.getElementById('ljwReferralModal');
     const referralInput=doc.getElementById('ljwReferralInputV4')||doc.getElementById('ljwReferralInput');
-    enhance({modal:referralModal,input:referralInput,keyboardHost:referralModal?.querySelector('.ljw-touch-keyboard-v15')?.parentElement,titleElement:doc.getElementById('ljwReferralTitleV4')||doc.getElementById('ljwReferralTitle'),insertBefore:referralInput});
+    enhance({modal:referralModal,input:referralInput,keyboardHost:referralModal?.querySelector('.ljw-touch-keyboard-v15'),titleElement:doc.getElementById('ljwReferralTitleV4')||doc.getElementById('ljwReferralTitle'),insertBefore:referralInput});
     enhance({
       modal:doc.getElementById('ljwSurveyModalV14'),
       input:doc.getElementById('ljwSurveyTextV14'),
-      keyboardHost:doc.getElementById('ljwSurveyTextV14')?.closest('.ljw-survey-card-v14')?.querySelector('.ljw-touch-keyboard-v15')?.parentElement,
+      keyboardHost:doc.getElementById('ljwSurveyTextV14')?.closest('.ljw-survey-card-v14')?.querySelector('.ljw-touch-keyboard-v15'),
       titleElement:doc.getElementById('ljwSurveyTitleV14'),
       insertBefore:doc.getElementById('ljwSurveyTextV14')
     });
