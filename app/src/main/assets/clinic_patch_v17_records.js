@@ -118,7 +118,7 @@ function installChartV17Records(){
       const lines=wrapTreatment(entry.treatment||'');
       lines.forEach((line,index)=>{
         if(row>=29){page++;row=0;}
-        rows.push({...entry,page:String(page),row,date:index===0?showDate:'',treatment:line,continuation:index>0});
+        rows.push({...entry,page:String(page),row,date:index===0?showDate:'',teeth:index===0?entry.teeth:[],fullArch:index===0?entry.fullArch:false,treatment:line,nextTx:index===0?(entry.nextTx||''):'',charge:index===0?(entry.charge||''):'',continuation:index>0});
         row++;
       });
     });
