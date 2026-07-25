@@ -19,6 +19,7 @@ import android.print.PrintDocumentInfo;
 import android.provider.DocumentsContract;
 import android.util.Base64;
 import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebChromeClient;
@@ -73,6 +74,8 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setFocusable(true);
+        webView.setFocusableInTouchMode(true);
         webView.addJavascriptInterface(new ClinicBridge(), "ClinicAndroid");
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient(){
@@ -355,6 +358,23 @@ public class MainActivity extends Activity {
             return savePatientRecordInternal(base64,fileName,mime,patientName,chartNo).toString();
         }
         @JavascriptInterface public void showToast(String message){runOnUiThread(()->Toast.makeText(MainActivity.this,message,Toast.LENGTH_SHORT).show());}
+        @JavascriptInterface public void showSoftKeyboard(){
+            runOnUiThread(()->{
+                if(webView==null)return;
+                webView.requestFocus();
+                webView.postDelayed(()->{
+                    InputMethodManager imm=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                    if(imm!=null)imm.showSoftInput(webView,InputMethodManager.SHOW_IMPLICIT);
+                },90);
+            });
+        }
+        @JavascriptInterface public void hideSoftKeyboard(){
+            runOnUiThread(()->{
+                if(webView==null)return;
+                InputMethodManager imm=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                if(imm!=null)imm.hideSoftInputFromWindow(webView.getWindowToken(),0);
+            });
+        }
         @JavascriptInterface public void printPdf(String base64,String title){
             runOnUiThread(()->{
                 try{
