@@ -59,6 +59,7 @@ function installChartV21Blanks(){
   }
   function placeAfter(button,anchor){
     if(!button||!anchor||button===anchor)return;
+    if(button.parentElement===anchor.parentElement&&button.previousElementSibling===anchor)return;
     try{anchor.insertAdjacentElement('afterend',button);}catch(_){anchor.parentElement?.appendChild(button);}
   }
   function readItems(){
