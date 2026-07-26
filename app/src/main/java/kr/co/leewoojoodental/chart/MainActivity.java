@@ -17,8 +17,13 @@ import android.print.PrintAttributes;
 import android.print.PrintDocumentAdapter;
 import android.print.PrintDocumentInfo;
 import android.provider.DocumentsContract;
+import android.text.Editable;
+import android.text.InputFilter;
+import android.text.InputType;
+import android.text.TextWatcher;
 import android.util.Base64;
 import android.view.View;
+import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
@@ -26,6 +31,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -97,6 +105,10 @@ public class MainActivity extends Activity {
         loadFromIntentOrDefault(intent);
     }
 
+    private int dp(int value){
+        return Math.round(value*getResources().getDisplayMetrics().density);
+    }
+
     private byte[] readAll(InputStream in) throws Exception {
         try(InputStream input=in;java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
             byte[] buffer=new byte[32768];
@@ -120,8 +132,8 @@ public class MainActivity extends Activity {
         String html=source==null?"":source;
         String patch=readAssetText("clinic_patch.js");
         String patchV2=readAssetText("clinic_patch_v2.js");
-        html=html.replaceFirst("(?is)<script\\s+id=[\"']clinicPatchRuntime[\"'][^>]*>.*?</script>\\s*","");
-        html=html.replaceFirst("(?is)<script\\s+id=[\"']clinicPatchV2Runtime[\"'][^>]*>.*?</script>\\s*","");
+        html=html.replaceAll("(?is)<script\\b[^>]*(?:id=[\"'](?:clinicPatch|ljwClinicPatch|ljwChart)[^\"']*[\"']|src=[\"'][^\"']*clinic_patch_[^\"']*[\"'])[^>]*>.*?</script>\\s*","");
+        html=html.replaceAll("(?is)<style\\b[^>]*id=[\"']ljw[^\"']*[\"'][^>]*>.*?</style>\\s*","");
         String marker="<script id=\"integratedState\"";
         int index=html.indexOf(marker);
         String inline="<script id=\"clinicPatchRuntime\">"+patch+"</script>\n"
@@ -295,6 +307,109 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void sendPatientInputToWeb(String type,String value){
+        if(webView==null)return;
+        String script="window.__LJW_NATIVE_PATIENT_INPUT_RESULT__&&window.__LJW_NATIVE_PATIENT_INPUT_RESULT__("+JSONObject.quote(type)+","+JSONObject.quote(value)+")";
+        webView.evaluateJavascript(script,null);
+    }
+
+    private void showNativePatientInput(String type,String currentValue){
+        final boolean resident="resident".equals(type);
+        final boolean address="address".equals(type);
+        final String title=resident?"주민등록번호 입력":(address?"주소 입력":"이름 입력");
+
+        LinearLayout box=new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(22),dp(12),dp(22),0);
+
+        EditText input=new EditText(this);
+        input.setTextSize(24);
+        input.setTextColor(Color.rgb(23,38,39));
+        input.setBackgroundColor(Color.WHITE);
+        input.setPadding(dp(14),dp(12),dp(14),dp(12));
+        input.setSelectAllOnFocus(false);
+
+        TextView counter=new TextView(this);
+        counter.setTextSize(14);
+        counter.setTextColor(Color.rgb(58,91,95));
+        counter.setPadding(dp(4),dp(8),dp(4),0);
+
+        if(resident){
+            String digits=currentValue==null?"":currentValue.replaceAll("\\D","");
+            if(digits.length()>13)digits=digits.substring(0,13);
+            input.setInputType(InputType.TYPE_CLASS_NUMBER);
+            input.setSingleLine(true);
+            input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(13)});
+            input.setHint("숫자 13자리");
+            input.setText(digits);
+            counter.setText("주민등록번호 "+digits.length()+"/13자리");
+            final boolean[] changing={false};
+            input.addTextChangedListener(new TextWatcher(){
+                @Override public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+                @Override public void onTextChanged(CharSequence s,int start,int before,int count){}
+                @Override public void afterTextChanged(Editable editable){
+                    if(changing[0])return;
+                    String clean=editable.toString().replaceAll("\\D","");
+                    if(clean.length()>13)clean=clean.substring(0,13);
+                    if(!clean.equals(editable.toString())){
+                        changing[0]=true;
+                        input.setText(clean);
+                        input.setSelection(clean.length());
+                        changing[0]=false;
+                    }
+                    counter.setText("주민등록번호 "+clean.length()+"/13자리");
+                    counter.setTextColor(clean.length()==13?Color.rgb(8,127,134):Color.rgb(177,34,34));
+                }
+            });
+        }else if(address){
+            input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+            input.setSingleLine(false);
+            input.setMinLines(2);
+            input.setMaxLines(4);
+            input.setText(currentValue==null?"":currentValue);
+            counter.setText("삼성 키보드의 S펜 손글씨 입력을 사용할 수 있습니다.");
+        }else{
+            input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_WORDS);
+            input.setSingleLine(true);
+            input.setText(currentValue==null?"":currentValue);
+            counter.setText("삼성 키보드의 S펜 손글씨 입력을 사용할 수 있습니다.");
+        }
+
+        box.addView(input,new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,LinearLayout.LayoutParams.WRAP_CONTENT));
+        box.addView(counter,new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        AlertDialog dialog=new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setView(box)
+                .setNegativeButton("취소",null)
+                .setPositiveButton("입력 완료",null)
+                .create();
+
+        dialog.setOnShowListener(ignored->{
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view->{
+                String value=input.getText().toString().trim();
+                if(resident){
+                    value=value.replaceAll("\\D","");
+                    if(value.length()!=13){
+                        input.setError("주민등록번호 숫자 13자리를 입력해 주세요.");
+                        input.requestFocus();
+                        return;
+                    }
+                }
+                sendPatientInputToWeb(type,value);
+                dialog.dismiss();
+            });
+            input.requestFocus();
+            try{input.setSelection(input.getText().length());}catch(Exception ignoredSelection){}
+            if(dialog.getWindow()!=null)dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE|WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            input.postDelayed(()->{
+                InputMethodManager imm=(InputMethodManager)getSystemService(Context.INPUT_METHOD_SERVICE);
+                if(imm!=null)imm.showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);
+            },180);
+        });
+        dialog.show();
+    }
+
     private JSONObject savePatientRecordInternal(String base64,String fileName,String mime,String patientName,String chartNo){
         JSONObject obj=new JSONObject();
         try{
@@ -358,6 +473,9 @@ public class MainActivity extends Activity {
             return savePatientRecordInternal(base64,fileName,mime,patientName,chartNo).toString();
         }
         @JavascriptInterface public void showToast(String message){runOnUiThread(()->Toast.makeText(MainActivity.this,message,Toast.LENGTH_SHORT).show());}
+        @JavascriptInterface public void openNativePatientInput(String type,String currentValue){
+            runOnUiThread(()->showNativePatientInput(type,currentValue));
+        }
         @JavascriptInterface public void showSoftKeyboard(){
             runOnUiThread(()->{
                 if(webView==null)return;
