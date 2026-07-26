@@ -15,4 +15,11 @@ setTimeout(()=>{
   script.src='clinic_patch_v19_stay_records.js';
   document.head.appendChild(script);
 },520);
+setTimeout(()=>{
+  if(document.getElementById('ljwClinicPatchV21ChartBlanksLoader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV21ChartBlanksLoader';
+  script.src='clinic_patch_v21_chart_blanks.js';
+  document.head.appendChild(script);
+},980);
 })();
