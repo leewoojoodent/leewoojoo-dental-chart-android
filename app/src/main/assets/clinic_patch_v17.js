@@ -22,4 +22,11 @@ setTimeout(()=>{
   script.src='clinic_patch_v19_stay_records.js';
   document.head.appendChild(script);
 },760);
+setTimeout(()=>{
+  if(document.getElementById('ljwClinicPatchV20ModalUnlockLoader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV20ModalUnlockLoader';
+  script.src='clinic_patch_v20_modal_unlock.js';
+  document.head.appendChild(script);
+},1120);
 })();
