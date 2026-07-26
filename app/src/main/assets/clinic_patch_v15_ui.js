@@ -26,6 +26,7 @@ function install(){
   style.id='ljwNativePatientInputStyleV15';
   style.textContent=`
 #chartPatientName,#chartResidentNumber,#chartAddress{position:relative!important;z-index:180!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important;color:#172627!important;-webkit-text-fill-color:#172627!important;background:#fff!important;touch-action:manipulation!important}
+#chartResidentNumber{font-variant-numeric:tabular-nums!important;letter-spacing:.15mm!important}
 .ljw-main-keyboard-button{pointer-events:auto!important;z-index:190!important}
 `;
   doc.head.appendChild(style);
@@ -38,23 +39,31 @@ function install(){
     try{return window.ClinicAndroid||window.parent?.ClinicAndroid||window.top?.ClinicAndroid||null;}
     catch(_){return window.ClinicAndroid||null;}
   }
-  function cleanResident(value){return String(value||'').replace(/\D/g,'').slice(0,13);}
+  function residentDigits(value){return String(value||'').replace(/\D/g,'').slice(0,13);}
+  function formatResident(value){
+    const digits=residentDigits(value);
+    return digits.length>6?digits.slice(0,6)+'-'+digits.slice(6):digits;
+  }
   function emit(field){
     ['input','change','keyup','blur'].forEach(type=>field.dispatchEvent(new Event(type,{bubbles:true})));
   }
-  function applyValue(fieldType,value){
-    const field=fields[fieldType];
-    if(!field)return;
-    const next=fieldType==='resident'?cleanResident(value):String(value||'');
-    field.value=next;
-    field.setAttribute('value',next);
+  function showFieldValue(field,value){
+    field.value=value;
+    field.setAttribute('value',value);
+    field.style.setProperty('display','block','important');
     field.style.setProperty('visibility','visible','important');
     field.style.setProperty('opacity','1','important');
     field.style.setProperty('color','#172627','important');
     field.style.setProperty('-webkit-text-fill-color','#172627','important');
     field.style.setProperty('background','#fff','important');
+  }
+  function applyValue(fieldType,value){
+    const field=fields[fieldType];
+    if(!field)return;
+    const next=fieldType==='resident'?formatResident(value):String(value||'');
+    showFieldValue(field,next);
     emit(field);
-    requestAnimationFrame(()=>{field.value=next;field.setAttribute('value',next);});
+    [0,60,180,420].forEach(delay=>setTimeout(()=>showFieldValue(field,next),delay));
   }
   function openNative(fieldType){
     const field=fields[fieldType];
@@ -106,9 +115,9 @@ function install(){
     field.setAttribute('inputmode','none');
     field.style.setProperty('pointer-events','auto','important');
   });
-  residentField.maxLength=13;
-  residentField.setAttribute('maxlength','13');
-  residentField.setAttribute('placeholder','숫자 13자리');
+  residentField.maxLength=14;
+  residentField.setAttribute('maxlength','14');
+  residentField.setAttribute('placeholder','000000-0000000');
   if(residentField.value)applyValue('resident',residentField.value);
 }
 
