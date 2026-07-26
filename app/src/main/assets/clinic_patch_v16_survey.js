@@ -28,11 +28,11 @@ function installChartV16Survey(){
     let transfer={};try{transfer=JSON.parse(window.name||'{}')?.chartState?.surveyV16||{};}catch(_){}
     let embedded={};try{embedded=JSON.parse(doc.getElementById('embeddedChartData')?.textContent||'{}')?.surveyV16||{};}catch(_){}
     const source=Object.keys(direct).length?direct:(Object.keys(transfer).length?transfer:embedded);
-    return {version:1,items:{visitReasonOther:{text:String(source?.items?.visitReasonOther?.text||''),strokes:Array.isArray(source?.items?.visitReasonOther?.strokes)?source.items.visitReasonOther.strokes:[]},poorHealthDiagnosis:{text:String(source?.items?.poorHealthDiagnosis?.text||''),strokes:Array.isArray(source?.items?.poorHealthDiagnosis?.strokes)?source.items.poorHealthDiagnosis.strokes:[]},allergyOther:{text:String(source?.items?.allergyOther?.text||''),strokes:Array.isArray(source?.items?.allergyOther?.strokes)?source.items.allergyOther.strokes:[]}}};
+    return {version:2,items:{visitReasonOther:{text:String(source?.items?.visitReasonOther?.text||''),strokes:Array.isArray(source?.items?.visitReasonOther?.strokes)?source.items.visitReasonOther.strokes:[]},allergyOther:{text:String(source?.items?.allergyOther?.text||''),strokes:Array.isArray(source?.items?.allergyOther?.strokes)?source.items.allergyOther.strokes:[]}}};
   }
   const state=initialData();
-  function saveState(){const clean={version:1,items:state.items};tag.textContent=JSON.stringify(clean).replace(/<\//g,'<\\/');window.__LJW_SURVEY_V16_DATA__=clone(clean);}
-  const titles={visitReasonOther:'내원이유 기타',poorHealthDiagnosis:'건강상태 나쁨·병명',allergyOther:'알레르기 반응 기타'};
+  function saveState(){const clean={version:2,items:state.items};tag.textContent=JSON.stringify(clean).replace(/<\//g,'<\\/');window.__LJW_SURVEY_V16_DATA__=clone(clean);}
+  const titles={visitReasonOther:'내원이유 기타',allergyOther:'알레르기 반응 기타'};
 
   const modal=doc.createElement('div');modal.id='ljwSurveyModalV16';modal.innerHTML='<div class="ljw-v16-survey-card" role="dialog" aria-modal="true"><div class="ljw-v16-survey-head"><h2 id="ljwSurveyTitleV16">상세내용 입력</h2></div><textarea id="ljwSurveyTextV16" class="ljw-v16-survey-text" inputmode="none" readonly></textarea><div id="ljwSurveyKeyboardV16"></div><div id="ljwSurveyInkHostV16"></div><div class="ljw-v16-survey-actions"><button type="button" class="ljw-v16-survey-cancel">취소</button><button type="button" class="ljw-v16-survey-apply">입력 완료</button></div></div>';doc.body.appendChild(modal);
   const title=doc.getElementById('ljwSurveyTitleV16'),text=doc.getElementById('ljwSurveyTextV16'),keyboardHost=doc.getElementById('ljwSurveyKeyboardV16'),inkHost=doc.getElementById('ljwSurveyInkHostV16');
@@ -71,10 +71,9 @@ function installChartV16Survey(){
   function installTrigger(key,field,row){
     if(triggers[key])return;
     const anchor=field?.parentElement||row;if(!anchor)return;
-    const button=doc.createElement('button');button.type='button';button.className='ljw-v16-survey-trigger empty';button.addEventListener('pointerdown',event=>{event.preventDefault();event.stopImmediatePropagation();open(key);},true);anchor.appendChild(button);triggers[key]=button;if(field){mirrors[key]=field;field.style.position='relative';field.style.zIndex='111';field.addEventListener('pointerdown',event=>{event.preventDefault();event.stopImmediatePropagation();open(key);},true);field.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();open(key);},true);}refresh(key);
+    const button=doc.createElement('button');button.type='button';button.className='ljw-v16-survey-trigger empty';button.dataset.surveyKey=key;button.addEventListener('pointerdown',event=>{event.preventDefault();event.stopImmediatePropagation();open(key);},true);anchor.appendChild(button);triggers[key]=button;if(field){mirrors[key]=field;field.style.position='relative';field.style.zIndex='111';field.addEventListener('pointerdown',event=>{event.preventDefault();event.stopImmediatePropagation();open(key);},true);field.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();open(key);},true);}refresh(key);
   }
   const visitField=findField(['내원이유'],['기타']);const visitRow=findRow(['내원이유'],['기타']);installTrigger('visitReasonOther',visitField,visitRow);
-  const poorField=findField(['건강상태'],['나쁨','병명','허약']);const poorRow=findRow(['건강상태'],['나쁨','병명','허약']);installTrigger('poorHealthDiagnosis',poorField,poorRow);
   const allergyField=findField(['알레르기'],['기타']);const allergyRow=findRow(['알레르기'],['기타']);installTrigger('allergyOther',allergyField,allergyRow);
   Object.keys(state.items).forEach(key=>{const mirror=mirrors[key];if(mirror&&state.items[key].text&&!mirror.value)mirror.value=state.items[key].text;refresh(key);});saveState();
 }
