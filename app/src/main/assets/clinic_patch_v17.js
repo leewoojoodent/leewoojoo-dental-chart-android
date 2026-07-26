@@ -22,4 +22,11 @@ setTimeout(()=>{
   script.src='clinic_patch_v21_chart_blanks.js';
   document.head.appendChild(script);
 },980);
+setTimeout(()=>{
+  if(document.getElementById('ljwClinicPatchV22InitialChartLoader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV22InitialChartLoader';
+  script.src='clinic_patch_v22_initial_chart.js';
+  document.head.appendChild(script);
+},1320);
 })();
