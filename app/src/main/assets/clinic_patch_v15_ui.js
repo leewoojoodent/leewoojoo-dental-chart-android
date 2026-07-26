@@ -3,6 +3,13 @@
 if(window.__LJW_CLINIC_PATCH_V15_UI_BOOTED__)return;
 window.__LJW_CLINIC_PATCH_V15_UI_BOOTED__=true;
 
+window.__LJW_NATIVE_PATIENT_INPUT_RESULT__=(fieldType,value)=>{
+  try{
+    const frame=document.getElementById('chartFrame');
+    frame?.contentWindow?.postMessage({type:'LJW_NATIVE_PATIENT_INPUT_RESULT',fieldType:String(fieldType||''),value:String(value||'')},'*');
+  }catch(error){console.warn('환자정보 입력 결과 전달 실패',error);}
+};
+
 function install(){
   const doc=document;
   const page1=doc.querySelector('.page[data-page="1"]');
@@ -13,160 +20,96 @@ function install(){
   if(window.__LJW_CHART_V15_UI_PATCHED__)return;
   window.__LJW_CHART_V15_UI_PATCHED__=true;
 
+  doc.querySelectorAll('#ljwMainInputModalV15').forEach(node=>node.remove());
+
   const style=doc.createElement('style');
-  style.id='ljwStablePatientInputStyleV15';
+  style.id='ljwNativePatientInputStyleV15';
   style.textContent=`
-#chartPatientName,#chartResidentNumber,#chartAddress{position:relative!important;z-index:180!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important;color:#172627!important;-webkit-text-fill-color:#172627!important;background:#fff!important}
-#ljwMainInputModalV15{position:fixed;inset:0;z-index:2147483646;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(13,31,34,.78);pointer-events:none}
-#ljwMainInputModalV15.open{display:flex;pointer-events:auto}
-#ljwMainInputModalV15 .ljw-main-card-v15{width:min(900px,calc(100vw - 24px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;gap:12px;padding:18px;border:2px solid #087f86;border-radius:18px;background:#fff;box-shadow:0 22px 70px rgba(0,0,0,.42);overflow:auto}
-#ljwMainInputModalV15 h2{margin:0;color:#087f86;font-size:25px}
-#ljwMainInputModalV15 .ljw-native-guide-v15{padding:9px 12px;border-radius:10px;background:#edf7f8;color:#31545a;font-size:14px;font-weight:850;line-height:1.45}
-#ljwMainInputModalV15 textarea{width:100%;min-height:120px;padding:15px;border:3px solid #76b8bc;border-radius:13px;background:#fff;color:#172627;-webkit-text-fill-color:#172627;font-family:"Malgun Gothic","Noto Sans KR",Arial,sans-serif;font-size:28px;font-weight:850;line-height:1.35;resize:none;outline:none;box-sizing:border-box}
-#ljwMainResidentCountV15{min-height:22px;text-align:right;color:#46676b;font-size:14px;font-weight:900}
-#ljwMainResidentCountV15.error{color:#b12222}
-#ljwMainInputModalV15 .ljw-main-actions-v15{display:grid;grid-template-columns:1fr 1.35fr;gap:10px}
-#ljwMainInputModalV15 .ljw-main-actions-v15 button{min-height:58px;border:0;border-radius:13px;font-size:18px;font-weight:900}
-#ljwMainInputModalV15 .ljw-main-cancel-v15{background:#edf3f3;color:#425456}
-#ljwMainInputModalV15 .ljw-main-apply-v15{background:#087f86;color:#fff}
-@media(max-width:760px){#ljwMainInputModalV15{padding:0}#ljwMainInputModalV15 .ljw-main-card-v15{width:100%;height:100dvh;max-height:none;border-radius:0;padding:12px}#ljwMainInputModalV15 textarea{font-size:25px}}
-@media print{#ljwMainInputModalV15{display:none!important}}
+#chartPatientName,#chartResidentNumber,#chartAddress{position:relative!important;z-index:180!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important;color:#172627!important;-webkit-text-fill-color:#172627!important;background:#fff!important;touch-action:manipulation!important}
+.ljw-main-keyboard-button{pointer-events:auto!important;z-index:190!important}
 `;
   doc.head.appendChild(style);
 
-  doc.getElementById('ljwMainInputModalV15')?.remove();
-  const modal=doc.createElement('div');
-  modal.id='ljwMainInputModalV15';
-  modal.setAttribute('aria-hidden','true');
-  modal.innerHTML=`<div class="ljw-main-card-v15" role="dialog" aria-modal="true">
-    <h2 id="ljwMainTitleV15">입력</h2>
-    <div class="ljw-native-guide-v15">삼성 키보드가 열립니다. 이름과 주소는 삼성 키보드의 S펜 손글씨 입력도 사용할 수 있습니다.</div>
-    <textarea id="ljwMainTextV15" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
-    <div id="ljwMainResidentCountV15"></div>
-    <div class="ljw-main-actions-v15"><button type="button" class="ljw-main-cancel-v15">취소</button><button type="button" class="ljw-main-apply-v15">입력 완료</button></div>
-  </div>`;
-  doc.body.appendChild(modal);
-
-  const title=doc.getElementById('ljwMainTitleV15');
-  const input=doc.getElementById('ljwMainTextV15');
-  const count=doc.getElementById('ljwMainResidentCountV15');
-  const cancel=modal.querySelector('.ljw-main-cancel-v15');
-  const apply=modal.querySelector('.ljw-main-apply-v15');
-  let target=null;
-  let mode='text';
+  const fields={name:nameField,resident:residentField,address:addressField};
+  const fieldById={chartPatientName:'name',chartResidentNumber:'resident',chartAddress:'address'};
+  let lastOpenAt=0;
 
   function bridge(){
     try{return window.ClinicAndroid||window.parent?.ClinicAndroid||window.top?.ClinicAndroid||null;}
     catch(_){return window.ClinicAndroid||null;}
   }
-  function showKeyboard(){
-    try{input.focus({preventScroll:true});}catch(_){try{input.focus();}catch(__){}}
-    try{const end=String(input.value||'').length;input.setSelectionRange(end,end);}catch(_){ }
-    try{bridge()?.showSoftKeyboard?.();}catch(_){ }
-  }
-  function hideKeyboard(){
-    try{input.blur();}catch(_){ }
-    try{bridge()?.hideSoftKeyboard?.();}catch(_){ }
-  }
+  function cleanResident(value){return String(value||'').replace(/\D/g,'').slice(0,13);}
   function emit(field){
     ['input','change','keyup','blur'].forEach(type=>field.dispatchEvent(new Event(type,{bubbles:true})));
   }
-  function makeVisible(field,value){
-    field.value=value;
-    field.setAttribute('value',value);
+  function applyValue(fieldType,value){
+    const field=fields[fieldType];
+    if(!field)return;
+    const next=fieldType==='resident'?cleanResident(value):String(value||'');
+    field.value=next;
+    field.setAttribute('value',next);
     field.style.setProperty('visibility','visible','important');
     field.style.setProperty('opacity','1','important');
     field.style.setProperty('color','#172627','important');
     field.style.setProperty('-webkit-text-fill-color','#172627','important');
     field.style.setProperty('background','#fff','important');
     emit(field);
-    requestAnimationFrame(()=>{field.value=value;field.setAttribute('value',value);});
+    requestAnimationFrame(()=>{field.value=next;field.setAttribute('value',next);});
   }
-  function residentDigits(value){return String(value||'').replace(/\D/g,'').slice(0,13);}
-  function updateResidentCount(error=false){
-    if(mode!=='resident'){count.textContent='';count.classList.remove('error');return;}
-    const length=residentDigits(input.value).length;
-    count.textContent=`주민등록번호 ${length}/13자리`;
-    count.classList.toggle('error',error||length!==13);
-  }
-  function open(field,nextMode,nextTitle){
-    target=field;
-    mode=nextMode;
-    title.textContent=nextTitle;
-    input.value=mode==='resident'?residentDigits(field.value):String(field.value||'');
-    input.readOnly=false;
-    input.maxLength=mode==='resident'?13:500;
-    input.inputMode=mode==='resident'?'numeric':'text';
-    input.setAttribute('inputmode',mode==='resident'?'numeric':'text');
-    modal.classList.add('open');
-    modal.setAttribute('aria-hidden','false');
-    updateResidentCount(false);
-    setTimeout(showKeyboard,70);
-    setTimeout(showKeyboard,220);
-  }
-  function close(){
-    hideKeyboard();
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden','true');
-    target=null;
-    input.value='';
-    count.textContent='';
-    count.classList.remove('error');
-  }
-  function saveValue(){
-    if(!target)return;
-    let value=String(input.value||'').trim();
-    if(mode==='resident'){
-      value=residentDigits(value);
-      if(value.length!==13){
-        input.value=value;
-        updateResidentCount(true);
-        alert('주민등록번호는 숫자 13자리를 모두 입력해 주세요.');
-        setTimeout(showKeyboard,60);
-        return;
-      }
+  function openNative(fieldType){
+    const field=fields[fieldType];
+    if(!field)return;
+    const now=Date.now();
+    if(now-lastOpenAt<350)return;
+    lastOpenAt=now;
+    const nativeBridge=bridge();
+    if(nativeBridge&&typeof nativeBridge.openNativePatientInput==='function'){
+      nativeBridge.openNativePatientInput(fieldType,String(field.value||''));
+      return;
     }
-    const field=target;
-    makeVisible(field,value);
-    close();
-    setTimeout(()=>makeVisible(field,value),120);
+    alert('최신 APK의 환자정보 입력 기능이 필요합니다.');
+  }
+  function resolveFieldType(target){
+    const field=target?.closest?.('#chartPatientName,#chartResidentNumber,#chartAddress');
+    if(field)return fieldById[field.id]||'';
+    const button=target?.closest?.('.ljw-main-keyboard-button');
+    if(button)return fieldById[button.dataset.for||'']||'';
+    return '';
   }
 
-  input.addEventListener('input',()=>{
-    if(mode!=='resident')return;
-    const digits=residentDigits(input.value);
-    if(input.value!==digits){
-      input.value=digits;
-      try{input.setSelectionRange(digits.length,digits.length);}catch(_){ }
-    }
-    updateResidentCount(false);
-  });
-  cancel.addEventListener('click',close);
-  apply.addEventListener('click',saveValue);
-
-  const fieldMap=new Map([
-    [nameField,['text','이름 입력']],
-    [residentField,['resident','주민등록번호 입력']],
-    [addressField,['text','주소 입력']]
-  ]);
   page1.addEventListener('pointerdown',event=>{
-    const field=event.target.closest?.('#chartPatientName,#chartResidentNumber,#chartAddress');
-    if(!field||!fieldMap.has(field))return;
+    const fieldType=resolveFieldType(event.target);
+    if(!fieldType)return;
     event.preventDefault();
     event.stopImmediatePropagation();
-    const [nextMode,nextTitle]=fieldMap.get(field);
-    open(field,nextMode,nextTitle);
+    openNative(fieldType);
+  },true);
+  page1.addEventListener('click',event=>{
+    const fieldType=resolveFieldType(event.target);
+    if(!fieldType)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openNative(fieldType);
   },true);
 
+  window.addEventListener('message',event=>{
+    const data=event.data||{};
+    if(data.type!=='LJW_NATIVE_PATIENT_INPUT_RESULT')return;
+    applyValue(String(data.fieldType||''),String(data.value||''));
+  });
+  window.__LJW_SET_PATIENT_FIELD_FROM_NATIVE__=applyValue;
+
+  nameField.readOnly=true;
+  addressField.readOnly=true;
+  residentField.readOnly=true;
   [nameField,residentField,addressField].forEach(field=>{
-    field.readOnly=true;
     field.setAttribute('inputmode','none');
     field.style.setProperty('pointer-events','auto','important');
-    if(field.value)makeVisible(field,field===residentField?residentDigits(field.value):String(field.value));
   });
   residentField.maxLength=13;
   residentField.setAttribute('maxlength','13');
   residentField.setAttribute('placeholder','숫자 13자리');
+  if(residentField.value)applyValue('resident',residentField.value);
 }
 
 function inject(frame){
@@ -177,7 +120,7 @@ function inject(frame){
     script.id='ljwChartV15UIRuntime';
     script.textContent=`(${install.toString()})();`;
     doc.documentElement.appendChild(script);
-  }catch(error){console.warn('환자정보 입력창 적용 실패',error);}
+  }catch(error){console.warn('안드로이드 환자정보 입력 기능 적용 실패',error);}
 }
 function bind(){
   const frame=document.getElementById('chartFrame');
