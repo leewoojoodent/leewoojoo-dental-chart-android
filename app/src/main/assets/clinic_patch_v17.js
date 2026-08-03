@@ -29,4 +29,11 @@ setTimeout(()=>{
   script.src='clinic_patch_v22_initial_chart.js';
   document.head.appendChild(script);
 },1320);
+setTimeout(()=>{
+  if(document.getElementById('ljwClinicPatchV23ResidentDigitsLoader'))return;
+  const script=document.createElement('script');
+  script.id='ljwClinicPatchV23ResidentDigitsLoader';
+  script.src='clinic_patch_v23_resident_digits.js';
+  document.head.appendChild(script);
+},1680);
 })();
