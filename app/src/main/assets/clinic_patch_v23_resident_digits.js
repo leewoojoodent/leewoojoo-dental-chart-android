@@ -14,6 +14,7 @@ function installResidentDigitsV23(){
   const style=doc.createElement('style');
   style.id='ljwResidentDigitsV23Style';
   style.textContent=`
+.page[data-page="1"]{position:relative!important}
 #chartResidentNumber{
  position:absolute!important;width:1px!important;height:1px!important;min-width:1px!important;min-height:1px!important;
  margin:0!important;padding:0!important;border:0!important;opacity:0!important;overflow:hidden!important;
@@ -209,7 +210,6 @@ function installResidentDigitsV23(){
       if(element.getAttribute('value')!==value)element.setAttribute('value',value);
       ['input','change'].forEach(type=>element.dispatchEvent(new Event(type,{bubbles:true})));
     }else{
-      if(element.textContent!==value)element.textContent=value;
       if(element.dataset.ljwResidentDigit!==value)element.dataset.ljwResidentDigit=value;
     }
   }
