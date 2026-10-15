@@ -1,0 +1,40 @@
+name: Chart UI regression tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - main
+      - dev/**
+
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install Chromium for automated browser testing
+        run: npx playwright install --with-deps chromium
+      - name: Check code syntax and source integrity
+        run: npm run test:integrity
+      - name: Run shortcut button browser tests
+        run: npm test
+      - name: Upload failure reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chart-qa-reports
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
