@@ -9,6 +9,14 @@ function installChartV15Shortcuts(){
  window.__LJW_CHART_V15_SHORTCUTS_PATCHED__=true;
  const deepClone=value=>{try{return JSON.parse(JSON.stringify(value));}catch(_){return null;}};
   const TABS=[
+  {id:'quick',label:'빠른 차팅',groups:[
+    ['기타',['기본진료']],
+    ['보철',['Crown prep','Crown setting','Inlay prep & impression','Inlay cementation','Resin filling']],
+    ['신경치료',['Endo access','Canal instrumentation','Canal obturation','Re-Endo']],
+    ['임플란트 진료',['Implant placement','Healing abutment','Implant impression','Abutment & Crown']],
+    ['치주',['Scaling','Root planing','Curettage','Suture removal']],
+    ['X-ray',['치근단','파노라마']]
+  ]},
     {id:'common',label:'자주하는 치료',groups:[
       ['C형근관',['발수(C형근관)','확대+성형(C형근관)','세척(C형근관)','가압근충(C형근관)','당일발수근충(C형근관)','Re-Endo(C형근관)']],
       ['광중합형레진',['1면','2면','3면이상']],['치아홈메우기',['실런트']],
@@ -54,7 +62,7 @@ function installChartV15Shortcuts(){
       ['제거술',['임플란트제거술(단순)','임플란트제거술(복잡)','파절 screw, abutment 제거']],['2단계 재수술',['고정체식립재수술']],['유지관리',['임플란트무상유지관리']]
     ]}
   ];
-  const noPrefixGroups=new Set(['C형근관','보존','근관치료','기타','발치','외과치료','X-ray','마취·봉합사','악관절','원외처방','원내','레이저치료','교합성형술','Flap','치주수술','조직재생술','치관확장술','임플란트','제거술','2단계 재수술','유지관리','임플란트유지관리']);
+  const noPrefixGroups=new Set(['보철','신경치료','임플란트 진료','치주','C형근관','보존','근관치료','기타','발치','외과치료','X-ray','마취·봉합사','악관절','원외처방','원내','레이저치료','교합성형술','Flap','치주수술','조직재생술','치관확장술','임플란트','제거술','2단계 재수술','유지관리','임플란트유지관리']);
   const valueFor=(group,item)=>{if(noPrefixGroups.has(group)||item.includes(group)||/^\d+\./.test(item))return item;return `${group} ${item}`;};
   const toggle=doc.createElement('button');toggle.id='ljwShortcutToggleV15';toggle.type='button';toggle.textContent='차팅 버튼';doc.body.appendChild(toggle);
   const panel=doc.createElement('aside');panel.id='ljwShortcutPanelV15';panel.innerHTML='<div class="ljw-shortcut-head-v15"><b>진료기록 차팅 버튼</b><button type="button" id="ljwShortcutCloseV15">닫기</button></div><div class="ljw-shortcut-tools-v15"><div class="hint">치아를 선택하지 않아도 입력됩니다. 치식이 필요하면 먼저 선택하세요.</div><div class="ljw-fdi-grid-v15" id="ljwFdiGridV15"></div><div class="ljw-fdi-actions-v15"><div class="ljw-fdi-selected-v15" id="ljwFdiSelectedV15">치식 선택 없음</div><button type="button" id="ljwFdiClearV15">치식 초기화</button></div></div><div class="ljw-shortcut-tabs-v15" id="ljwShortcutTabsV15"></div><div class="ljw-shortcut-body-v15" id="ljwShortcutBodyV15"></div><div class="ljw-shortcut-toast-v15" id="ljwShortcutToastV15"></div>';
