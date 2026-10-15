@@ -41,7 +41,7 @@ function makePDF(template,fields,signCanvas){
   const fit=(extra)=>{if(y+extra>h-115){const previousFont=ctx.font,previousFill=ctx.fillStyle;finish();start();ctx.font=previousFont;ctx.fillStyle=previousFill;}};
   const line=(text,type='body')=>{
     const isHead=type==='head',isTitle=type==='title';
-    const size=isTitle?31:isHead?22:18,height=isTitle?45:isHead?32:25;
+    const size=isTitle?30:isHead?21:18,height=isTitle?44:isHead?31:24;
     ctx.font=(type==='body'?'':'bold ')+size+'px "Malgun Gothic","Noto Sans KR",Arial,sans-serif';ctx.fillStyle=isTitle?'#087f86':'#253a3e';
     let segment='';
     for(const c of String(text||' ')){const trial=segment+c;if(segment&&ctx.measureText(trial).width>w-margin*2){fit(height);ctx.fillText(segment,margin,y);y+=height;segment=c;}else segment=trial;}
@@ -53,14 +53,12 @@ function makePDF(template,fields,signCanvas){
     if(/^(환자 성명\s|환자명:|환자\/법정대리인 서명|환자 서명$|동의 날짜|법정대리인:|설명 의사:|치아번호:|확인\s*□|____|있었음$|장치 제거일 담당|주요 진단\/문제 담당|수술 부위\/치아 수술 예정일|임플란트 부위 수술 예정일|진단명 예정 수술|수술 부위 수술일$)/.test(text))continue;const heading=/^\d+\.\s|^근관치료란|^예상 가능한|^치료 중|^치료의 한계/.test(text);if(heading)y+=9;line(text,heading?'head':'body');}
   // Keep patient signature on the consent page whenever the source fits A4.
   // Only move to an extra page if the source text is too long for a legible signature.
-  if(y+305>h-115){finish();start();}
-  y+=11;line('동의 확인 및 환자 서명','head');
-  line('환자: '+fields.patient+'   차트번호: '+fields.chart);
-  line('서명 주체: '+fields.signer+'   담당 의료진: '+(fields.staff||'진료기록 참조'));
-  line('서명일시: '+fields.when);
-  y+=9;line('문서를 읽고 설명과 질문할 기회를 제공받았습니다.');
-  fit(175);ctx.strokeStyle='#97b8ba';ctx.lineWidth=2;ctx.strokeRect(margin,y,w-margin*2,160);
-  ctx.drawImage(signCanvas,margin+9,y+8,w-margin*2-18,144);y+=166;
+  if(y+198>h-115){finish();start();}
+  y+=4;line('내용 확인 및 환자 서명','head');
+  line('환자: '+fields.patient+' / '+fields.signer+' / 차트번호: '+fields.chart);
+  line('의료진: '+(fields.staff||'진료기록 참조')+' / 서명일시: '+fields.when);
+  fit(106);ctx.strokeStyle='#97b8ba';ctx.lineWidth=2;ctx.strokeRect(margin,y,w-margin*2,100);
+  ctx.drawImage(signCanvas,margin+9,y+7,w-margin*2-18,86);y+=106;
   finish();return pdfImages(imgs);
 }
 function boot(){
