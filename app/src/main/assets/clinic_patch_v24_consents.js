@@ -38,7 +38,7 @@ function makePDF(template,fields,signCanvas){
   const imgs=[],w=1240,h=1754,margin=88;let cv,ctx,y,num=0;
   const start=()=>{cv=document.createElement('canvas');cv.width=w;cv.height=h;ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#087f86';ctx.fillRect(0,0,w,11);ctx.font='bold 27px "Malgun Gothic","Noto Sans KR",Arial,sans-serif';ctx.fillText('이우주치과  |  LEEWOOJOO DENTAL CLINIC',margin,76);ctx.fillStyle='#9abec0';ctx.fillRect(margin,103,w-margin*2,2);y=155;};
   const finish=()=>{ctx.fillStyle='#6a8284';ctx.font='17px Arial,sans-serif';ctx.fillText('전자동의서 · '+template.title,margin,h-55);ctx.fillText(String(++num),w-margin-30,h-55);imgs.push(jpegBytes(cv));};
-  const fit=(extra)=>{if(y+extra>h-115){finish();start();}};
+  const fit=(extra)=>{if(y+extra>h-115){const previousFont=ctx.font,previousFill=ctx.fillStyle;finish();start();ctx.font=previousFont;ctx.fillStyle=previousFill;}};
   const line=(text,type='body')=>{
     const isHead=type==='head',isTitle=type==='title';
     const size=isTitle?31:isHead?23:19,height=isTitle?47:isHead?35:28;
