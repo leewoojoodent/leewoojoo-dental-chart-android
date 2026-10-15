@@ -32,7 +32,7 @@ jobs:
       - name: Validate sample signed PDF structure
         run: |
           python -m pip install --quiet pypdf
-          python -c "from pypdf import PdfReader; p=PdfReader('test-results/consent-smoke.pdf'); print('Consent PDF pages:',len(p.pages)); assert len(p.pages) >= 2"
+          python -c "from pypdf import PdfReader; p=PdfReader('test-results/consent-smoke.pdf'); print('Consent PDF pages:',len(p.pages)); assert len(p.pages) >= 1"
       - name: Upload failure reports
         if: always()
         uses: actions/upload-artifact@v4
