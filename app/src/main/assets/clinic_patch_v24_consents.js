@@ -53,12 +53,12 @@ function makePDF(template,fields,signCanvas){
     if(/^(환자 성명\s|환자명:|환자\/법정대리인 서명|환자 서명$|동의 날짜|법정대리인:|설명 의사:|치아번호:|확인\s*□|____|있었음$|장치 제거일 담당|주요 진단\/문제 담당|수술 부위\/치아 수술 예정일|임플란트 부위 수술 예정일|진단명 예정 수술|수술 부위 수술일$)/.test(text))continue;const heading=/^\d+\.\s|^근관치료란|^예상 가능한|^치료 중|^치료의 한계/.test(text);if(heading)y+=9;line(text,heading?'head':'body');}
   // Keep patient signature on the consent page whenever the source fits A4.
   // Only move to an extra page if the source text is too long for a legible signature.
-  if(y+198>h-115){finish();start();}
-  y+=4;line('내용 확인 및 환자 서명','head');
-  line('환자: '+fields.patient+' / '+fields.signer+' / 차트번호: '+fields.chart);
-  line('의료진: '+(fields.staff||'진료기록 참조')+' / 서명일시: '+fields.when);
-  fit(106);ctx.strokeStyle='#97b8ba';ctx.lineWidth=2;ctx.strokeRect(margin,y,w-margin*2,100);
-  ctx.drawImage(signCanvas,margin+9,y+7,w-margin*2-18,86);y+=106;
+  if(y+158>h-80){finish();start();}
+  y+=4;line('환자 서명: '+fields.patient+' / '+fields.signer+' / 차트: '+fields.chart);
+  line('설명 의료진: '+(fields.staff||'진료기록 참조')+' / 서명일시: '+fields.when);
+  if(y+93>h-80){finish();start();}
+  ctx.strokeStyle='#97b8ba';ctx.lineWidth=2;ctx.strokeRect(margin,y,w-margin*2,86);
+  ctx.drawImage(signCanvas,margin+9,y+5,w-margin*2-18,74);y+=93;
   finish();return pdfImages(imgs);
 }
 function boot(){
