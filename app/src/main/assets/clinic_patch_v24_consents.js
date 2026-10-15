@@ -41,7 +41,7 @@ function makePDF(template,fields,signCanvas){
   const fit=(extra)=>{if(y+extra>h-115){const previousFont=ctx.font,previousFill=ctx.fillStyle;finish();start();ctx.font=previousFont;ctx.fillStyle=previousFill;}};
   const line=(text,type='body')=>{
     const isHead=type==='head',isTitle=type==='title';
-    const size=isTitle?31:isHead?23:19,height=isTitle?47:isHead?35:28;
+    const size=isTitle?31:isHead?22:18,height=isTitle?45:isHead?32:25;
     ctx.font=(type==='body'?'':'bold ')+size+'px "Malgun Gothic","Noto Sans KR",Arial,sans-serif';ctx.fillStyle=isTitle?'#087f86':'#253a3e';
     let segment='';
     for(const c of String(text||' ')){const trial=segment+c;if(segment&&ctx.measureText(trial).width>w-margin*2){fit(height);ctx.fillText(segment,margin,y);y+=height;segment=c;}else segment=trial;}
@@ -49,7 +49,8 @@ function makePDF(template,fields,signCanvas){
   };
   start();line(template.title,'title');line('환자: '+fields.patient+'   차트번호: '+fields.chart,'head');if(fields.memo)line('부위·참고: '+fields.memo);y+=8;
   const lines=template.content.split('\n').map(s=>s.trim()).filter(Boolean);
-  for(const text of lines){if(text.startsWith('이우주치과 |')||text===template.title)continue;const heading=/^\d+\.\s|^근관치료란|^예상 가능한|^치료 중|^치료의 한계/.test(text);if(heading)y+=9;line(text,heading?'head':'body');}
+  for(const text of lines){if(text.startsWith('이우주치과 |')||text===template.title)continue;
+    if(/^(환자 성명\s|환자명:|환자\/법정대리인 서명|환자 서명$|동의 날짜|법정대리인:|설명 의사:|치아번호:|확인\s*□|____|있었음$|장치 제거일 담당|주요 진단\/문제 담당|수술 부위\/치아 수술 예정일|임플란트 부위 수술 예정일|진단명 예정 수술|수술 부위 수술일$)/.test(text))continue;const heading=/^\d+\.\s|^근관치료란|^예상 가능한|^치료 중|^치료의 한계/.test(text);if(heading)y+=9;line(text,heading?'head':'body');}
   // Keep patient signature on the consent page whenever the source fits A4.
   // Only move to an extra page if the source text is too long for a legible signature.
   if(y+305>h-115){finish();start();}
