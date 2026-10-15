@@ -198,3 +198,18 @@ setTimeout(bind,250);
   script.src='clinic_patch_v3.js';
   document.head.appendChild(script);
 })();
+
+// Load electronic consent templates and signature UI without changing the existing chart.
+(()=>{
+  const attach=()=>{
+    const base=document.head||document.documentElement;
+    const templates=document.createElement('script');
+    templates.id='ljwConsentTemplatesV24';templates.src='clinic_consent_templates_v24.js';
+    templates.onload=()=>{
+      const ui=document.createElement('script');ui.id='ljwConsentUiV24';ui.src='clinic_patch_v24_consents.js';base.appendChild(ui);
+    };
+    templates.onerror=()=>console.warn('동의서 템플릿 로드 실패');
+    base.appendChild(templates);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach();
+})();

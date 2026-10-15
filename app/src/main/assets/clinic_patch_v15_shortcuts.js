@@ -9,6 +9,14 @@ function installChartV15Shortcuts(){
  window.__LJW_CHART_V15_SHORTCUTS_PATCHED__=true;
  const deepClone=value=>{try{return JSON.parse(JSON.stringify(value));}catch(_){return null;}};
   const TABS=[
+  {id:'quick',label:'빠른 차팅',groups:[
+    ['기타',['기본진료']],
+    ['보철',['Crown prep','Crown setting','Inlay prep & impression','Inlay cementation','Resin filling']],
+    ['신경치료',['Endo access','Canal instrumentation','Canal obturation','Re-Endo']],
+    ['임플란트 진료',['Implant placement','Healing abutment','Implant impression','Abutment & Crown']],
+    ['치주',['Scaling','Root planing','Curettage','Suture removal']],
+    ['X-ray',['치근단','파노라마']]
+  ]},
     {id:'common',label:'자주하는 치료',groups:[
       ['C형근관',['발수(C형근관)','확대+성형(C형근관)','세척(C형근관)','가압근충(C형근관)','당일발수근충(C형근관)','Re-Endo(C형근관)']],
       ['광중합형레진',['1면','2면','3면이상']],['치아홈메우기',['실런트']],
@@ -54,13 +62,13 @@ function installChartV15Shortcuts(){
       ['제거술',['임플란트제거술(단순)','임플란트제거술(복잡)','파절 screw, abutment 제거']],['2단계 재수술',['고정체식립재수술']],['유지관리',['임플란트무상유지관리']]
     ]}
   ];
-  const noPrefixGroups=new Set(['C형근관','보존','근관치료','기타','발치','외과치료','X-ray','마취·봉합사','악관절','원외처방','원내','레이저치료','교합성형술','Flap','치주수술','조직재생술','치관확장술','임플란트','제거술','2단계 재수술','유지관리','임플란트유지관리']);
+  const noPrefixGroups=new Set(['보철','신경치료','임플란트 진료','치주','C형근관','보존','근관치료','기타','발치','외과치료','X-ray','마취·봉합사','악관절','원외처방','원내','레이저치료','교합성형술','Flap','치주수술','조직재생술','치관확장술','임플란트','제거술','2단계 재수술','유지관리','임플란트유지관리']);
   const valueFor=(group,item)=>{if(noPrefixGroups.has(group)||item.includes(group)||/^\d+\./.test(item))return item;return `${group} ${item}`;};
   const toggle=doc.createElement('button');toggle.id='ljwShortcutToggleV15';toggle.type='button';toggle.textContent='차팅 버튼';doc.body.appendChild(toggle);
   const panel=doc.createElement('aside');panel.id='ljwShortcutPanelV15';panel.innerHTML='<div class="ljw-shortcut-head-v15"><b>진료기록 차팅 버튼</b><button type="button" id="ljwShortcutCloseV15">닫기</button></div><div class="ljw-shortcut-tools-v15"><div class="hint">치아를 선택하지 않아도 입력됩니다. 치식이 필요하면 먼저 선택하세요.</div><div class="ljw-fdi-grid-v15" id="ljwFdiGridV15"></div><div class="ljw-fdi-actions-v15"><div class="ljw-fdi-selected-v15" id="ljwFdiSelectedV15">치식 선택 없음</div><button type="button" id="ljwFdiClearV15">치식 초기화</button></div></div><div class="ljw-shortcut-tabs-v15" id="ljwShortcutTabsV15"></div><div class="ljw-shortcut-body-v15" id="ljwShortcutBodyV15"></div><div class="ljw-shortcut-toast-v15" id="ljwShortcutToastV15"></div>';
   doc.body.appendChild(panel);
   const fdiGrid=doc.getElementById('ljwFdiGridV15'),fdiSelected=doc.getElementById('ljwFdiSelectedV15'),tabsHost=doc.getElementById('ljwShortcutTabsV15'),bodyHost=doc.getElementById('ljwShortcutBodyV15'),toast=doc.getElementById('ljwShortcutToastV15');
-  const selectedTeeth=new Set();let activeTab=TABS[0].id,toastTimer=null;
+  const selectedTeeth=new Set();let activeTab=TABS[0].id,toastTimer=null,lastAddedId='',lastAction=null;
   const toothRows=[['18','17','16','15','14','13','12','11','21','22','23','24','25','26','27','28'],['48','47','46','45','44','43','42','41','31','32','33','34','35','36','37','38']];
   toothRows.flat().forEach((tooth,index)=>{const b=doc.createElement('button');b.type='button';b.textContent='#'+tooth;b.dataset.tooth=tooth;if(index%16===7)b.classList.add('center-left');if(index%16===8)b.classList.add('center-right');b.onclick=()=>{selectedTeeth.has(tooth)?selectedTeeth.delete(tooth):selectedTeeth.add(tooth);b.classList.toggle('selected',selectedTeeth.has(tooth));refreshSelected();};fdiGrid.appendChild(b);});
   function refreshSelected(){const order=toothRows.flat();const list=order.filter(t=>selectedTeeth.has(t)).map(t=>'#'+t);fdiSelected.textContent=list.length?list.join(', '):'치식 선택 없음';}
@@ -71,9 +79,20 @@ function installChartV15Shortcuts(){
   function writeTyped(state){typedTag.textContent=JSON.stringify(state).replace(/<\//g,'<\\/');window.__LJW_TYPED_RECORD_DATA__=deepClone(state);window.dispatchEvent(new MessageEvent('message',{data:{type:'LJW_APPLY_CHART_RETURN',payload:{chartState:{typedRecords:state}}}}));}
   function insertShortcut(group,item){
     const state=readTyped(),location=toothRows.flat().filter(t=>selectedTeeth.has(t)).map(t=>'#'+t).join(','),treatment=valueFor(group,item),id='shortcut-'+Date.now()+'-'+Math.random().toString(36).slice(2,7);
-    state.version=Math.max(Number(state.version)||0,3);state.entries.push({id,selectionId:id,page:'3',row:state.entries.length,date:today(),location,treatment,nextTx:'',charge:'',source:'shortcut',createdAt:new Date().toISOString()});
+    const now=Date.now();if(lastAction&&lastAction.treatment===treatment&&lastAction.location===location&&now-lastAction.at<800){showToast('빠른 중복 터치가 감지되어 입력하지 않았습니다.');return;}
+    state.version=Math.max(Number(state.version)||0,3);state.entries.push({id,selectionId:id,page:'3',row:state.entries.length,date:today(),location,treatment,nextTx:'',charge:'',source:'shortcut',createdAt:new Date().toISOString()});lastAddedId=id;lastAction={treatment,location,at:now};
     writeTyped(state);const status=doc.getElementById('status');if(status)status.textContent=`${treatment} 차팅 완료`;setTimeout(()=>saveButton.click(),350);showToast(`${location?location+' ':''}${treatment} 입력됨`);
   }
+  function undoLastShortcut(){
+    const current=readTyped();const entry=current.entries[current.entries.length-1];
+    if(!lastAddedId||!entry||entry.id!==lastAddedId||entry.source!=='shortcut'){showToast('취소할 직전 숏컷이 없습니다.');return;}
+    current.entries.pop();writeTyped(current);lastAddedId='';lastAction=null;
+    setTimeout(()=>saveButton.click(),350);showToast('직전 숏컷 입력을 취소했습니다.');
+  }
+  const undo=doc.createElement('button');undo.type='button';undo.id='ljwShortcutUndoV15';undo.textContent='↶ 직전 입력 취소';
+  undo.style.cssText='min-height:44px;padding:7px 13px;border-radius:9px;border:2px solid #cfa3a3;background:#fff7f5;color:#97372b;font-weight:900;';
+  panel.querySelector('.ljw-shortcut-head-v15')?.insertBefore(undo,doc.getElementById('ljwShortcutCloseV15'));
+  undo.onclick=undoLastShortcut;
   function renderTabs(){tabsHost.innerHTML='';TABS.forEach(tab=>{const b=doc.createElement('button');b.type='button';b.textContent=tab.label;b.classList.toggle('active',tab.id===activeTab);b.onclick=()=>{activeTab=tab.id;renderTabs();renderBody();};tabsHost.appendChild(b);});}
   function renderBody(){bodyHost.innerHTML='';const tab=TABS.find(t=>t.id===activeTab)||TABS[0];tab.groups.forEach(([title,items])=>{const group=doc.createElement('section');group.className='ljw-shortcut-group-v15';const heading=doc.createElement('div');heading.className='ljw-shortcut-title-v15';heading.textContent=title;const buttons=doc.createElement('div');buttons.className='ljw-shortcut-buttons-v15';items.forEach(item=>{const b=doc.createElement('button');b.type='button';b.textContent=item;b.title=valueFor(title,item);b.onclick=()=>insertShortcut(title,item);buttons.appendChild(b);});group.append(heading,buttons);bodyHost.appendChild(group);});}
   renderTabs();renderBody();refreshSelected();
