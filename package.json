@@ -1,0 +1,13 @@
+{
+  "name": "leewoojoo-chart-qa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "test:integrity": "node --test tests/source-integrity.test.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1"
+  }
+}
