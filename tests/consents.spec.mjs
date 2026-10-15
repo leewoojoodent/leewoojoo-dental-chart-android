@@ -1,5 +1,6 @@
 import {test,expect} from '@playwright/test';
 import path from 'node:path';
+import fs from 'node:fs';
 const assets=path.resolve('app/src/main/assets');
 async function ready(page){
   await page.goto('about:blank');
@@ -55,4 +56,7 @@ test('handwritten consent exports valid multipage PDF through native patient fol
   expect(outcome.bytes).toBeGreaterThan(30000);
   expect(outcome.pageCount).toBeGreaterThanOrEqual(2);
   expect(outcome.hasEnd).toBe(true);
+  const encoded=await page.evaluate(()=>window.__lastConsentQA.base64);
+  fs.mkdirSync('test-results',{recursive:true});
+  fs.writeFileSync('test-results/consent-smoke.pdf',Buffer.from(encoded,'base64'));
 });
