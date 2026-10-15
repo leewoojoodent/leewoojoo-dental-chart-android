@@ -70,3 +70,15 @@ test('implant shortcut and tooth selection clear action work', async ({ page }) 
   expect(entries[0].location).toBe('#46');
   expect(entries[0].treatment).toMatch(/TSIII SA/);
 });
+
+test('quick chart tab inserts treatment once and undo removes only the last shortcut', async ({ page }) => {
+  const frame = await setupChart(page);
+  await frame.locator('#ljwShortcutToggleV15').click();
+  await expect(frame.locator('#ljwShortcutTabsV15 button').first()).toHaveText('빠른 차팅');
+  await frame.locator('#ljwFdiGridV15 button[data-tooth="14"]').click();
+  await frame.locator('#ljwShortcutBodyV15 button').filter({ hasText: /^Crown prep$/ }).click();
+  await frame.locator('#ljwShortcutBodyV15 button').filter({ hasText: /^Crown prep$/ }).click();
+  expect((await getEntries(frame)).map(e=>e.treatment)).toEqual(['Crown prep']);
+  await frame.locator('#ljwShortcutUndoV15').click();
+  expect(await getEntries(frame)).toHaveLength(0);
+});
