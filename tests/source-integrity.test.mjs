@@ -34,3 +34,18 @@ test('shortcut UI retains 16 FDI teeth in each arch and primary categories', () 
   }
   assert.match(source, /ljwTypedRecordData/);
 });
+
+test('approved consent types and important revised explanations stay intact', () => {
+  const sandbox = { window: {} };
+  const text = fs.readFileSync(path.join(assets,'clinic_consent_templates_v24.js'),'utf8');
+  vm.runInNewContext(text,sandbox);
+  const forms=sandbox.window.__LJW_CONSENT_TEMPLATES_V24__;
+  assert.equal(forms.length,8);
+  const by=id=>forms.find(x=>x.id===id)?.content||'';
+  assert.ok(by('orthodontic').includes('투명교정'));
+  assert.ok(by('orthodontic').includes('스캔') || by('orthodontic').includes('제작'));
+  assert.ok(by('postop').includes('가래') || by('postop').includes('카악'));
+  assert.ok(by('denosumab').includes('MRONJ'));
+  assert.ok(!by('denosumab').includes('2026 년 9 월 7 일'), 'Individual patient date must not ship in common consent template');
+  assert.ok(by('endodontic').includes('기구 파절'));
+});
