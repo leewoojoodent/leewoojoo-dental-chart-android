@@ -41,7 +41,7 @@ function makePDF(template,fields,signCanvas){
   const fit=(extra)=>{if(y+extra>h-115){finish();start();}};
   const line=(text,type='body')=>{
     const isHead=type==='head',isTitle=type==='title';
-    const size=isTitle?37:isHead?27:23,height=isTitle?55:isHead?43:36;
+    const size=isTitle?31:isHead?23:19,height=isTitle?47:isHead?35:28;
     ctx.font=(type==='body'?'':'bold ')+size+'px "Malgun Gothic","Noto Sans KR",Arial,sans-serif';ctx.fillStyle=isTitle?'#087f86':'#253a3e';
     let segment='';
     for(const c of String(text||' ')){const trial=segment+c;if(segment&&ctx.measureText(trial).width>w-margin*2){fit(height);ctx.fillText(segment,margin,y);y+=height;segment=c;}else segment=trial;}
@@ -50,15 +50,16 @@ function makePDF(template,fields,signCanvas){
   start();line(template.title,'title');line('환자: '+fields.patient+'   차트번호: '+fields.chart,'head');if(fields.memo)line('부위·참고: '+fields.memo);y+=8;
   const lines=template.content.split('\n').map(s=>s.trim()).filter(Boolean);
   for(const text of lines){if(text.startsWith('이우주치과 |')||text===template.title)continue;const heading=/^\d+\.\s|^근관치료란|^예상 가능한|^치료 중|^치료의 한계/.test(text);if(heading)y+=9;line(text,heading?'head':'body');}
-  finish();
-  start();line('동의 확인 및 환자 서명','title');y+=28;
-  line('동의서: '+template.title,'head');line('환자: '+fields.patient);line('차트번호: '+fields.chart);
-  line('담당 의료진: '+(fields.staff||'진료기록 참조'));line('서명 주체: '+fields.signer);line('동의일시: '+fields.when);
-  if(fields.memo)line('부위·참고: '+fields.memo);
-  y+=32;line('문서 전문을 읽고 설명과 질문할 기회를 제공받았습니다.');line('환자/법정대리인 자필 서명','head');y+=15;
-  fit(270);ctx.strokeStyle='#97b8ba';ctx.lineWidth=2;ctx.strokeRect(margin,y,w-margin*2,250);
-  ctx.drawImage(signCanvas,margin+9,y+9,w-margin*2-18,230);y+=285;
-  line('서명 이미지는 이 동의서 PDF에 포함되어 있습니다.');
+  // Keep patient signature on the consent page whenever the source fits A4.
+  // Only move to an extra page if the source text is too long for a legible signature.
+  if(y+305>h-115){finish();start();}
+  y+=11;line('동의 확인 및 환자 서명','head');
+  line('환자: '+fields.patient+'   차트번호: '+fields.chart);
+  line('서명 주체: '+fields.signer+'   담당 의료진: '+(fields.staff||'진료기록 참조'));
+  line('서명일시: '+fields.when);
+  y+=9;line('문서를 읽고 설명과 질문할 기회를 제공받았습니다.');
+  fit(175);ctx.strokeStyle='#97b8ba';ctx.lineWidth=2;ctx.strokeRect(margin,y,w-margin*2,160);
+  ctx.drawImage(signCanvas,margin+9,y+8,w-margin*2-18,144);y+=166;
   finish();return pdfImages(imgs);
 }
 function boot(){
