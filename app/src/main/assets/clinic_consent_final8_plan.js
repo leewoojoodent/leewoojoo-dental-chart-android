@@ -47,24 +47,32 @@ function detect(items){
   if(osteoporosis)add('form08');
   return ids;
 }
-function stateNode(){
-  let n=document.getElementById('ljwFinal8TreatmentState');
-  if(!n){n=document.createElement('script');n.id='ljwFinal8TreatmentState';n.type='application/json';n.textContent='{}';document.body.appendChild(n);}
+function stateNode(doc=document){
+  let n=doc.getElementById('ljwFinal8TreatmentState');
+  if(!n){n=doc.createElement('script');n.id='ljwFinal8TreatmentState';n.type='application/json';n.textContent='{}';doc.body.appendChild(n);}
   return n;
 }
 function persist(){
-  stateNode().textContent=JSON.stringify(confirmed?{
+  const json=JSON.stringify(confirmed?{
     version:1,sourceHash:HASH,patient:confirmed.patient,chart:confirmed.chart,
     ids:confirmed.ids,items:confirmed.items,confirmedAt:confirmed.confirmedAt,
     savedIds:[...signed]
   }:{}).replace(/</g,'\\u003c');
+  stateNode().textContent=json;
+  // The chart HTML is what the native app persists to the patient folder.
+  // Store only form IDs and confirmation status (never signature pixels or resident ID).
+  try{
+    const doc=chartFrame()?.contentDocument;
+    if(doc?.body)stateNode(doc).textContent=json;
+  }catch(_){}
 }
-function restore(){
+function restore(doc=document){
   let x;
-  try{x=JSON.parse(document.getElementById('ljwFinal8TreatmentState')?.textContent||'{}');}catch(_){}
-  if(!x||x.version!==1||x.sourceHash!==HASH||!Array.isArray(x.ids)||x.ids.some(id=>!NAMES[id]))return;
-  confirmed=x;
+  try{x=JSON.parse(doc.getElementById('ljwFinal8TreatmentState')?.textContent||'{}');}catch(_){}
+  if(!x||x.version!==1||x.sourceHash!==HASH||!Array.isArray(x.ids)||x.ids.some(id=>!NAMES[id]))return false;
+  confirmed=x;signed.clear();
   for(const id of x.savedIds||[])if(NAMES[id])signed.add(id);
+  return true;
 }
 function belongsToCurrentPatient(){
   if(!confirmed)return false;
@@ -177,6 +185,8 @@ function bindChart(){
   try{doc=frame?.contentDocument;}catch(_){}
   if(!doc?.body||doc===boundChartDoc)return;
   boundChartDoc=doc;
+  // When reopening a saved patient chart, restore consent state from the chart itself.
+  if(!restore(doc)&&confirmed&&!belongsToCurrentPatient()){confirmed=null;signed.clear();}
   doc.addEventListener('input',render,true);doc.addEventListener('change',render,true);
   render();
 }
