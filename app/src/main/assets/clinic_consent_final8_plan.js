@@ -90,7 +90,31 @@ function render(){
     holder.appendChild(b);
   }
 }
+let exactFrame=null,exactVeil=null;
+function openExact(id){
+  if(!exactVeil){
+    exactVeil=document.createElement('div');exactVeil.id='ljwFinal8ExactVeil';
+    exactVeil.style.cssText='position:fixed;inset:0;background:#102a2ded;z-index:46000;display:none;padding:46px 10px 10px;';
+    exactFrame=document.createElement('iframe');exactFrame.id='ljwFinal8ExactFrame';
+    exactFrame.title='이우주치과 최종 동의서 8종';exactFrame.src='consent_final8.html';
+    exactFrame.style.cssText='width:100%;height:100%;border:none;border-radius:10px;background:#fff;';
+    const close=document.createElement('button');close.type='button';close.textContent='동의서 닫기';
+    close.style.cssText='position:absolute;right:15px;top:6px;background:#fff;border:1px solid #087f86;color:#087f86;padding:7px 13px;border-radius:8px;font-weight:bold;';
+    close.onclick=()=>{exactVeil.style.display='none';};
+    exactVeil.append(exactFrame,close);document.body.appendChild(exactVeil);
+  }
+  exactFrame.onload=()=>{
+    const info=identity();
+    let resident='';try{resident=chartFrame()?.contentDocument?.getElementById('chartResidentNumber')?.value||'';}catch(_){}
+    // This message stays inside the same local WebView and contains the current patient's info.
+    exactFrame.contentWindow.postMessage({type:'LJW_CONSENT_CONTEXT',patient:info.patient,chart:info.chart,resident,formId:id},'*');
+  };
+  // Resend when already loaded; switching forms must reset previous signature inside the child.
+  if(exactFrame.contentDocument?.readyState==='complete')exactFrame.onload();
+  exactVeil.style.display='block';
+}
 function openConsent(id){
+  if(window.__LJW_FINAL8_EXACT_ASSET__===true){openExact(id);return;}
   const b=document.getElementById('ljwConsentLaunchV24');
   const dropdown=document.getElementById('ljwConsentChoiceV24');
   if(!b||!dropdown){alert('동의서 화면을 열지 못했습니다.');return;}
@@ -167,6 +191,19 @@ function makePanel(){
 }
 function init(){
   makePanel();restore();bindChart();bindEstimate();render();
+  if(window.__LJW_FINAL8_EXACT_ASSET__===true){
+    const manual=document.getElementById('ljwConsentLaunchV24');
+    if(manual){manual.textContent='동의서 8종 열기';manual.onclick=()=>openExact('form01');}
+    window.addEventListener('message',event=>{
+      if(!exactFrame||event.source!==exactFrame.contentWindow)return;
+      const data=event.data||{};
+      if(data.type!=='LJW_CONSENT_SAVED'||data.nativeSaved!==true||!NAMES[data.formId])return;
+      const now=identity();
+      document.dispatchEvent(new CustomEvent('LJW_CONSENT_SAVED_FINAL8',{detail:{
+        chart:data.chart,patient:now.patient,documentId:data.formId,name:data.filename,version:HASH
+      }}));
+    });
+  }
   document.addEventListener('LJW_CONSENT_SAVED_FINAL8',ev=>{
     if(!belongsToCurrentPatient())return;
     const {documentId,chart,patient,version}=ev.detail||{};
