@@ -57,7 +57,7 @@ function persist(){
     version:1,sourceHash:HASH,patient:confirmed.patient,chart:confirmed.chart,
     ids:confirmed.ids,items:confirmed.items,confirmedAt:confirmed.confirmedAt,
     savedIds:[...signed]
-  }:{}).replace(/</g,'\u003c');
+  }:{}).replace(/</g,'\\u003c');
 }
 function restore(){
   let x;
