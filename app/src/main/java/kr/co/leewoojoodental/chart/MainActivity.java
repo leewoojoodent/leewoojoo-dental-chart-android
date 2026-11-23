@@ -461,6 +461,11 @@ public class MainActivity extends Activity {
     }
 
     public class ClinicBridge {
+        // Detect whether final uploaded-PDF consent artwork is packaged locally.
+        @JavascriptInterface public boolean hasFinal8PdfAsset(){
+            try(InputStream stream=getAssets().open("consent_final8.html")){return stream.available()>0;}
+            catch(Exception ignored){return false;}
+        }
         @JavascriptInterface public void choosePatientFolder(){runOnUiThread(()->openFolderPicker());}
         @JavascriptInterface public String getStorageLabel(){
             if(selectedTreeUri==null)return "환자 폴더 설정";

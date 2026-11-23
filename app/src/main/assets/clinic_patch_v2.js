@@ -199,17 +199,21 @@ setTimeout(bind,250);
   document.head.appendChild(script);
 })();
 
-// Load electronic consent templates and signature UI without changing the existing chart.
+// Final approved consent collection (8 forms, November 23, 2026).
+// The former 9-form templates and v24 UI are intentionally not loaded.
 (()=>{
-  const attach=()=>{
-    const base=document.head||document.documentElement;
-    const templates=document.createElement('script');
-    templates.id='ljwConsentTemplatesV24';templates.src='clinic_consent_templates_v24.js';
-    templates.onload=()=>{
-      const ui=document.createElement('script');ui.id='ljwConsentUiV24';ui.src='clinic_patch_v24_consents.js';base.appendChild(ui);
+  const begin=()=>{
+    if(document.getElementById('ljwFinal8CatalogLoader'))return;
+    const load=(id,path,next)=>{
+      const el=document.createElement('script');el.id=id;el.src=path;
+      if(next)el.onload=next;
+      el.onerror=()=>console.error('이우주치과 최종 동의서 리소스 로드 실패:',path);
+      (document.head||document.documentElement).appendChild(el);
     };
-    templates.onerror=()=>console.warn('동의서 템플릿 로드 실패');
-    base.appendChild(templates);
+    load('ljwFinal8CatalogLoader','clinic_consent_final8_text.js',()=>
+      load('ljwFinal8UiLoader','clinic_consent_final8_ui.js',()=>
+        load('ljwFinal8ExactModeLoader','clinic_consent_final8_exact_mode.js',()=>
+          load('ljwFinal8PlanLoader','clinic_consent_final8_plan.js'))));
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else begin();
 })();
