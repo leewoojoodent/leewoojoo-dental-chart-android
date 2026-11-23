@@ -212,7 +212,8 @@ setTimeout(bind,250);
     };
     load('ljwFinal8CatalogLoader','clinic_consent_final8_text.js',()=>
       load('ljwFinal8UiLoader','clinic_consent_final8_ui.js',()=>
-        load('ljwFinal8PlanLoader','clinic_consent_final8_plan.js')));
+        load('ljwFinal8ExactModeLoader','clinic_consent_final8_exact_mode.js',()=>
+          load('ljwFinal8PlanLoader','clinic_consent_final8_plan.js'))));
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else begin();
 })();
