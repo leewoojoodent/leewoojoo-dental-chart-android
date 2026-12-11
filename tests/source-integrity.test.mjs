@@ -49,3 +49,21 @@ test('approved consent types and important revised explanations stay intact', ()
   assert.ok(!by('denosumab').includes('2026 년 9 월 7 일'), 'Individual patient date must not ship in common consent template');
   assert.ok(by('endodontic').includes('기구 파절'));
 });
+
+
+test('approved final 8 consent assets parse and old loader is disabled',()=>{
+  const files=['clinic_consent_final8_text.js','clinic_consent_final8_ui.js','clinic_consent_final8_plan.js'];
+  for(const file of files)assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(path.join(assets,file),'utf8'),{filename:file}));
+  const catalog={window:{}};
+  vm.runInNewContext(fs.readFileSync(path.join(assets,'clinic_consent_final8_text.js'),'utf8'),catalog);
+  const all=catalog.window.__LJW_CONSENT_TEMPLATES_V24__;
+  assert.equal(all.length,8);
+  assert.equal(all[7].title,'골다공증 투여환자 수술 동의서');
+  assert.ok(all[1].content.includes('50%'));
+  assert.ok(all[1].content.includes('투명교정'));
+  const loader=fs.readFileSync(path.join(assets,'clinic_patch_v2.js'),'utf8');
+  assert.ok(loader.includes("clinic_consent_final8_text.js"));
+  assert.ok(loader.includes("clinic_consent_final8_ui.js"));
+  assert.ok(loader.includes("clinic_consent_final8_plan.js"));
+  assert.ok(!loader.includes("templates.src='clinic_consent_templates_v24.js'"));
+});

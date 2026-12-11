@@ -37,6 +37,12 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
   const meta={...(data.meta||{})};
   if(explicitName)meta.patientName=explicitName;
   if(explicitChart)meta.chartNumber=explicitChart;
+  const savedMobile=parsed.querySelector('#ljwMobileNumberV25');
+  meta.mobileNumber=String(savedMobile?.getAttribute('value')||savedMobile?.value||meta.mobileNumber||'').replace(/[^0-9-]/g,'').slice(0,14);
+  const savedHome=parsed.querySelector('#ljwHomeNumberV27');
+  meta.homePhone=String(savedHome?.getAttribute('value')||savedHome?.value||meta.homePhone||'').replace(/[^0-9-]/g,'').slice(0,14);
+  const savedWork=parsed.querySelector('#ljwWorkNumberV28');
+  meta.workPhone=String(savedWork?.getAttribute('value')||savedWork?.value||meta.workPhone||'').replace(/[^0-9-]/g,'').slice(0,14);
   const checkedIndices=[...parsed.querySelectorAll('.choice,.check-option')].map((el,index)=>el.classList.contains('checked')?index:-1).filter(index=>index>=0);
   const signatureStrokes=parseTag(parsed,'#ljwSignatureData',data.signatureStrokes||[])||[];
   const referralDetails=parseTag(parsed,'#ljwReferralData',data.referralDetails||{})||{};
@@ -199,17 +205,77 @@ setTimeout(bind,250);
   document.head.appendChild(script);
 })();
 
-// Load electronic consent templates and signature UI without changing the existing chart.
+// Final approved consent collection (8 forms, November 23, 2026).
+// The former 9-form templates and v24 UI are intentionally not loaded.
 (()=>{
-  const attach=()=>{
-    const base=document.head||document.documentElement;
-    const templates=document.createElement('script');
-    templates.id='ljwConsentTemplatesV24';templates.src='clinic_consent_templates_v24.js';
-    templates.onload=()=>{
-      const ui=document.createElement('script');ui.id='ljwConsentUiV24';ui.src='clinic_patch_v24_consents.js';base.appendChild(ui);
+  const begin=()=>{
+    if(document.getElementById('ljwFinal8CatalogLoader'))return;
+    const load=(id,path,next)=>{
+      const el=document.createElement('script');el.id=id;el.src=path;
+      if(next)el.onload=next;
+      el.onerror=()=>console.error('이우주치과 최종 동의서 리소스 로드 실패:',path);
+      (document.head||document.documentElement).appendChild(el);
     };
-    templates.onerror=()=>console.warn('동의서 템플릿 로드 실패');
-    base.appendChild(templates);
+    load('ljwFinal8CatalogLoader','clinic_consent_final8_text.js',()=>
+      load('ljwFinal8UiLoader','clinic_consent_final8_ui.js',()=>
+        load('ljwFinal8ExactModeLoader','clinic_consent_final8_exact_mode.js',()=>
+          load('ljwFinal8PlanLoader','clinic_consent_final8_plan.js'))));
   };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',attach,{once:true});else attach();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else begin();
+})();
+
+
+// Render completed resident digits and mobile number as printable chart text.
+(()=>{
+  const start=()=>{
+    if(document.getElementById('ljwPatientContactsV25Loader'))return;
+    const script=document.createElement('script');
+    script.id='ljwPatientContactsV25Loader';
+    script.src='clinic_patch_v25_patient_contacts.js';
+    script.onerror=()=>console.error('초진 환자정보 표시 패치 로드 실패');
+    (document.head||document.documentElement).appendChild(script);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+
+
+// App-only exit control. Separate from all chart/patient UI and never printed.
+(()=>{
+  'use strict';
+  function showExit(){
+    if(!document.body||document.getElementById('ljwAppExitV26'))return;
+    if(!window.ClinicAndroid||typeof window.ClinicAndroid.requestExit!=='function')return;
+    const style=document.createElement('style');
+    style.id='ljwAppExitStyleV26';
+    style.textContent='#ljwAppExitV26{position:fixed!important;top:8px!important;right:10px!important;z-index:2147483600!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:59px!important;height:30px!important;padding:3px 9px!important;border:1px solid #466568!important;border-radius:8px!important;background:#fff!important;color:#245257!important;box-shadow:0 1px 4px rgba(0,0,0,.22)!important;font-size:12px!important;font-weight:800!important;letter-spacing:0!important;cursor:pointer!important}@media print{#ljwAppExitV26{display:none!important}}';
+    document.head.appendChild(style);
+    const button=document.createElement('button');
+    button.id='ljwAppExitV26';
+    button.type='button';
+    button.textContent='앱 종료';
+    button.setAttribute('aria-label','앱 종료 확인');
+    button.addEventListener('click',event=>{
+      event.preventDefault();
+      try{window.ClinicAndroid.requestExit();}
+      catch(error){console.error('앱 종료 확인창을 열지 못했습니다.',error);}
+    });
+    document.body.appendChild(button);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showExit,{once:true});
+  else showExit();
+  setTimeout(showExit,700);
+})();
+
+
+// Home phone, mobile and resident-number touch and blank-field regression fix.
+(()=>{
+ const start=()=>{
+  if(document.getElementById('ljwPatientFieldsV27Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwPatientFieldsV27Loader';
+  script.src='clinic_patch_v27_patient_fields.js';
+  script.onerror=()=>console.error('초진 환자정보 입력 스크립트 로드 실패');
+  document.head.appendChild(script);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

@@ -316,7 +316,10 @@ public class MainActivity extends Activity {
     private void showNativePatientInput(String type,String currentValue){
         final boolean resident="resident".equals(type);
         final boolean address="address".equals(type);
-        final String title=resident?"주민등록번호 입력":(address?"주소 입력":"이름 입력");
+        final boolean phone="phone".equals(type);
+        final boolean homePhone="homePhone".equals(type);
+        final boolean workPhone="workPhone".equals(type);
+        final String title=resident?"주민등록번호 입력":(address?"주소 입력":(phone?"휴대폰 번호 입력":(homePhone?"집전화 번호 입력":(workPhone?"직장전화 번호 입력":"이름 입력"))));
 
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -361,6 +364,13 @@ public class MainActivity extends Activity {
                     counter.setTextColor(clean.length()==13?Color.rgb(8,127,134):Color.rgb(177,34,34));
                 }
             });
+        }else if(phone||homePhone||workPhone){
+            input.setInputType(InputType.TYPE_CLASS_PHONE);
+            input.setSingleLine(true);
+            input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(13)});
+            input.setHint((homePhone||workPhone)?"02-1234-5678":"010-1234-5678");
+            input.setText(currentValue==null?"":currentValue);
+            counter.setText(homePhone?"집전화 번호를 숫자로 입력하세요.":(workPhone?"직장전화 번호를 숫자로 입력하세요.":"휴대폰 번호를 숫자로 입력하세요."));
         }else if(address){
             input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             input.setSingleLine(false);
@@ -392,6 +402,14 @@ public class MainActivity extends Activity {
                     value=value.replaceAll("\\D","");
                     if(value.length()!=13){
                         input.setError("주민등록번호 숫자 13자리를 입력해 주세요.");
+                        input.requestFocus();
+                        return;
+                    }
+                }
+                if(phone||homePhone||workPhone){
+                    value=value.replaceAll("\\D","");
+                    if(!value.isEmpty()&&((phone&&(value.length()!=10&&value.length()!=11))||((homePhone||workPhone)&&(value.length()<9||value.length()>11)))){
+                        input.setError(homePhone?"집전화 번호 9~11자리를 입력해 주세요.":(workPhone?"직장전화 번호 9~11자리를 입력해 주세요.":"휴대폰 번호 10~11자리를 입력해 주세요."));
                         input.requestFocus();
                         return;
                     }
@@ -461,6 +479,11 @@ public class MainActivity extends Activity {
     }
 
     public class ClinicBridge {
+        // Detect whether final uploaded-PDF consent artwork is packaged locally.
+        @JavascriptInterface public boolean hasFinal8PdfAsset(){
+            try(InputStream stream=getAssets().open("consent_final8.html")){return stream.available()>0;}
+            catch(Exception ignored){return false;}
+        }
         @JavascriptInterface public void choosePatientFolder(){runOnUiThread(()->openFolderPicker());}
         @JavascriptInterface public String getStorageLabel(){
             if(selectedTreeUri==null)return "환자 폴더 설정";
@@ -475,6 +498,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void showToast(String message){runOnUiThread(()->Toast.makeText(MainActivity.this,message,Toast.LENGTH_SHORT).show());}
         @JavascriptInterface public void openNativePatientInput(String type,String currentValue){
             runOnUiThread(()->showNativePatientInput(type,currentValue));
+        }
+        @JavascriptInterface public void requestExit(){
+            runOnUiThread(()->{
+                if(isFinishing())return;
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("이우주치과 차트 종료")
+                        .setMessage("저장하지 않은 내용은 사라질 수 있습니다. 앱을 종료하시겠습니까?")
+                        .setPositiveButton("종료",(dialog,which)->finish())
+                        .setNegativeButton("취소",null)
+                        .show();
+            });
         }
         @JavascriptInterface public void showSoftKeyboard(){
             runOnUiThread(()->{

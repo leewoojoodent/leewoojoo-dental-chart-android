@@ -117,7 +117,7 @@ function install(){
   });
   residentField.maxLength=14;
   residentField.setAttribute('maxlength','14');
-  residentField.setAttribute('placeholder','000000-0000000');
+  residentField.setAttribute('placeholder','');
   if(residentField.value)applyValue('resident',residentField.value);
 }
 
