@@ -61,7 +61,7 @@ function installChartV22InitialChart(){
     residentField.setAttribute('aria-label','주민등록번호');
     residentField.maxLength=14;
     residentField.setAttribute('maxlength','14');
-    residentField.setAttribute('placeholder','000000-0000000');
+    residentField.setAttribute('placeholder','');
   }
 
   doc.querySelectorAll('#ljwResidentDisplayV22').forEach(node=>node.remove());
@@ -119,13 +119,13 @@ function installChartV22InitialChart(){
     }
     ensureFallbackPlacement();
     if(residentFallback){
-      residentFallback.textContent=formatted||'000000-0000000';
+      residentFallback.textContent=formatted||'';
       residentFallback.dataset.empty=formatted?'0':'1';
     }
     [0,50,150,350,750].forEach(delay=>setTimeout(()=>{
       prepareOriginalField();
       if(residentField){residentField.value=formatted;residentField.setAttribute('value',formatted);residentField.dataset.ljwResidentValue=formatted;}
-      if(residentFallback)residentFallback.textContent=formatted||'000000-0000000';
+      if(residentFallback)residentFallback.textContent=formatted||'';
     },delay));
   }
   function openResident(){
