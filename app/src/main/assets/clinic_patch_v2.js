@@ -233,3 +233,31 @@ setTimeout(bind,250);
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
+
+
+// App-only exit control. Separate from all chart/patient UI and never printed.
+(()=>{
+  'use strict';
+  function showExit(){
+    if(!document.body||document.getElementById('ljwAppExitV26'))return;
+    if(!window.ClinicAndroid||typeof window.ClinicAndroid.requestExit!=='function')return;
+    const style=document.createElement('style');
+    style.id='ljwAppExitStyleV26';
+    style.textContent='#ljwAppExitV26{position:fixed!important;top:8px!important;right:10px!important;z-index:2147483600!important;display:flex!important;align-items:center!important;justify-content:center!important;min-width:59px!important;height:30px!important;padding:3px 9px!important;border:1px solid #466568!important;border-radius:8px!important;background:#fff!important;color:#245257!important;box-shadow:0 1px 4px rgba(0,0,0,.22)!important;font-size:12px!important;font-weight:800!important;letter-spacing:0!important;cursor:pointer!important}@media print{#ljwAppExitV26{display:none!important}}';
+    document.head.appendChild(style);
+    const button=document.createElement('button');
+    button.id='ljwAppExitV26';
+    button.type='button';
+    button.textContent='앱 종료';
+    button.setAttribute('aria-label','앱 종료 확인');
+    button.addEventListener('click',event=>{
+      event.preventDefault();
+      try{window.ClinicAndroid.requestExit();}
+      catch(error){console.error('앱 종료 확인창을 열지 못했습니다.',error);}
+    });
+    document.body.appendChild(button);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showExit,{once:true});
+  else showExit();
+  setTimeout(showExit,700);
+})();
