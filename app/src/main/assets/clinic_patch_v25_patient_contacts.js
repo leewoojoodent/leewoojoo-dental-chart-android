@@ -118,7 +118,11 @@ function installPatientContactsV25(){
     setTimeout(()=>{
       const emptyName=!(doc.getElementById('chartPatientName')?.value||'');
       const emptyResident=!resident.value;
-      if(emptyName&&emptyResident&&(priorName||priorResident))setPhone('',false);
+      if(emptyName&&emptyResident&&(priorName||priorResident)){
+        setPhone('',false);
+        // Reset the old resident-digit patch's internal cache as well.
+        window.__LJW_SET_RESIDENT_NUMBER_V23__?.('',true);
+      }
       renderResident(resident.value);
     },50);
   });
