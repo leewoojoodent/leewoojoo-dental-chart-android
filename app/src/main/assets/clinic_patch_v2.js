@@ -37,6 +37,8 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
   const meta={...(data.meta||{})};
   if(explicitName)meta.patientName=explicitName;
   if(explicitChart)meta.chartNumber=explicitChart;
+  const savedMobile=parsed.querySelector('#ljwMobileNumberV25');
+  meta.mobileNumber=String(savedMobile?.getAttribute('value')||savedMobile?.value||meta.mobileNumber||'').replace(/[^0-9-]/g,'').slice(0,14);
   const checkedIndices=[...parsed.querySelectorAll('.choice,.check-option')].map((el,index)=>el.classList.contains('checked')?index:-1).filter(index=>index>=0);
   const signatureStrokes=parseTag(parsed,'#ljwSignatureData',data.signatureStrokes||[])||[];
   const referralDetails=parseTag(parsed,'#ljwReferralData',data.referralDetails||{})||{};
@@ -216,4 +218,18 @@ setTimeout(bind,250);
           load('ljwFinal8PlanLoader','clinic_consent_final8_plan.js'))));
   };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',begin,{once:true});else begin();
+})();
+
+
+// Render completed resident digits and mobile number as printable chart text.
+(()=>{
+  const start=()=>{
+    if(document.getElementById('ljwPatientContactsV25Loader'))return;
+    const script=document.createElement('script');
+    script.id='ljwPatientContactsV25Loader';
+    script.src='clinic_patch_v25_patient_contacts.js';
+    script.onerror=()=>console.error('초진 환자정보 표시 패치 로드 실패');
+    (document.head||document.documentElement).appendChild(script);
+  };
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
