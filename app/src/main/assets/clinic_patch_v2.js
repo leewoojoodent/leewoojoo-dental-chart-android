@@ -39,6 +39,8 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
   if(explicitChart)meta.chartNumber=explicitChart;
   const savedMobile=parsed.querySelector('#ljwMobileNumberV25');
   meta.mobileNumber=String(savedMobile?.getAttribute('value')||savedMobile?.value||meta.mobileNumber||'').replace(/[^0-9-]/g,'').slice(0,14);
+  const savedHome=parsed.querySelector('#ljwHomeNumberV27');
+  meta.homePhone=String(savedHome?.getAttribute('value')||savedHome?.value||meta.homePhone||'').replace(/[^0-9-]/g,'').slice(0,14);
   const checkedIndices=[...parsed.querySelectorAll('.choice,.check-option')].map((el,index)=>el.classList.contains('checked')?index:-1).filter(index=>index>=0);
   const signatureStrokes=parseTag(parsed,'#ljwSignatureData',data.signatureStrokes||[])||[];
   const referralDetails=parseTag(parsed,'#ljwReferralData',data.referralDetails||{})||{};
@@ -260,4 +262,18 @@ setTimeout(bind,250);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showExit,{once:true});
   else showExit();
   setTimeout(showExit,700);
+})();
+
+
+// Home phone, mobile and resident-number touch and blank-field regression fix.
+(()=>{
+ const start=()=>{
+  if(document.getElementById('ljwPatientFieldsV27Loader'))return;
+  const script=document.createElement('script');
+  script.id='ljwPatientFieldsV27Loader';
+  script.src='clinic_patch_v27_patient_fields.js';
+  script.onerror=()=>console.error('초진 환자정보 입력 스크립트 로드 실패');
+  document.head.appendChild(script);
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
