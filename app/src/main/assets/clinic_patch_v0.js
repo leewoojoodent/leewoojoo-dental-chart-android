@@ -15,6 +15,8 @@ function buildAppChartHtml(standaloneHtml,explicitName,explicitChart){
   if(explicitChart)meta.chartNumber=explicitChart;
   const savedMobile=parsed.querySelector('#ljwMobileNumberV25');
   meta.mobileNumber=String(savedMobile?.getAttribute('value')||savedMobile?.value||meta.mobileNumber||'').replace(/[^0-9-]/g,'').slice(0,14);
+  const savedHome=parsed.querySelector('#ljwHomeNumberV27');
+  meta.homePhone=String(savedHome?.getAttribute('value')||savedHome?.value||meta.homePhone||'').replace(/[^0-9-]/g,'').slice(0,14);
   const checkedIndices=[...parsed.querySelectorAll('.choice,.check-option')].map((el,index)=>el.classList.contains('checked')?index:-1).filter(index=>index>=0);
   const signatureStrokes=parseTag(parsed,'#ljwSignatureData',data.signatureStrokes||[])||[];
   const referralDetails=parseTag(parsed,'#ljwReferralData',data.referralDetails||{})||{};
