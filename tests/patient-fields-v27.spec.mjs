@@ -29,6 +29,23 @@ async function setup(page){
     const button=doc.createElement('button');button.className='ljw-main-keyboard-button';button.dataset.for='chartResidentNumber';button.textContent='⌨';
     doc.querySelector('.res-box').appendChild(button);
     frame.contentWindow.__LJW_CHART_V25_PATIENT_CONTACTS_INSTALLED__=true;
+    // Emulate the existing V23/V25 callbacks without using any real patient data.
+    frame.contentWindow.addEventListener('message',e=>{
+      if(e.data?.type!=='LJW_NATIVE_PATIENT_INPUT_RESULT')return;
+      if(e.data.fieldType==='resident'){
+        const d=String(e.data.value||'').replace(/\D/g,'');
+        const el=doc.getElementById('chartResidentNumber');
+        el.value=d.slice(0,6)+'-'+d.slice(6);
+        el.dataset.ljwResidentValue=el.value;
+        el.dispatchEvent(new Event('input',{bubbles:true}));
+      }else if(e.data.fieldType==='phone'){
+        const value=String(e.data.value||'').replace(/\D/g,'');
+        const el=doc.getElementById('ljwMobileNumberV25');
+        el.value=value.slice(0,3)+'-'+value.slice(3,7)+'-'+value.slice(7);
+        el.setAttribute('value',el.value);
+      }
+    });
+
   });
   await page.addScriptTag({path:v27});
   const frame=page.frameLocator('#chartFrame');
@@ -58,8 +75,7 @@ test('resident field starts blank and native results show and persist in both ph
     },[fieldType,value]);
   }
   await expect(frame.locator('#ljwHomeNumberV27')).toHaveValue('02-1234-5678');
-  // The mock doesn't load V25's phone response listener, so manually emulate it.
-  await page.evaluate(()=>document.getElementById('chartFrame').contentWindow.__LJW_SET_HOME_PHONE_V27__('0311112222'));
-  await expect(frame.locator('#ljwHomeNumberV27')).toHaveAttribute('value','031-111-2222');
+  await expect(frame.locator('#ljwMobileNumberV25')).toHaveValue('010-1234-5678');
+  await expect(frame.locator('#ljwHomeNumberV27')).toHaveAttribute('value','02-1234-5678');
   await expect(frame.locator('.res-box .resident > span').nth(0)).toHaveText('9');
 });
