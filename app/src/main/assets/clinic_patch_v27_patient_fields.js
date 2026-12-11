@@ -12,12 +12,13 @@ function installV27(){
   }
   const row=(number,selector)=>[...grid.children].find(el=>el.matches(selector)&&
     new RegExp('grid-row:\\s*'+number+'(?:\\s*;|\\s*$)').test(el.getAttribute('style')||''));
-  const homeCell=row(4,'.blank.endcol'),mobileCell=row(5,'.blank.endcol');
-  if(!homeCell||!mobileCell){console.error('집전화/휴대폰 칸을 찾지 못했습니다.');return;}
+  const homeCell=row(4,'.blank.endcol'),workCell=row(5,'.blank.endcol'),mobileCell=row(6,'.blank.endcol');
+  if(!homeCell||!workCell||!mobileCell){console.error('집/직장/H.P 입력 칸을 찾지 못했습니다.');return;}
   window.__LJW_PATIENT_FIELDS_V27_INSTALLED__=true;
-  const homeLabel=row(4,'.rlabel'),mobileLabel=row(5,'.rlabel');
+  const homeLabel=row(4,'.rlabel'),workLabel=row(5,'.rlabel');
   if(homeLabel)homeLabel.textContent='집';
-  if(mobileLabel)mobileLabel.textContent='휴대폰';
+  if(workLabel)workLabel.textContent='직장';
+  // Keep the original H.P label in row 6, without changing the chart design.
   if(mobile.parentElement!==mobileCell)mobileCell.appendChild(mobile);
   mobile.setAttribute('placeholder','');
   mobile.setAttribute('aria-label','휴대폰 번호 입력');
@@ -28,6 +29,13 @@ function installV27(){
     home.setAttribute('aria-label','집전화 번호 입력');home.setAttribute('placeholder','');
     homeCell.appendChild(home);
   }
+  let work=doc.getElementById('ljwWorkNumberV28');
+  if(!work){
+    work=doc.createElement('input');work.id='ljwWorkNumberV28';work.type='tel';work.readOnly=true;
+    work.setAttribute('inputmode','none');work.setAttribute('autocomplete','off');
+    work.setAttribute('aria-label','직장전화 번호 입력');work.setAttribute('placeholder','');
+    workCell.appendChild(work);
+  }
   const style=doc.createElement('style');
   style.id='ljwPatientFieldsStyleV27';
   style.textContent=
@@ -35,9 +43,9 @@ function installV27(){
     '.ljw-main-keyboard-button[data-for="chartResidentNumber"]{display:none!important;pointer-events:none!important}'+
     '.res-box.ljw-resident-empty .resident .dash{visibility:hidden!important}'+
     '#chartResidentNumber::placeholder{color:transparent!important;-webkit-text-fill-color:transparent!important}'+
-    '#ljwHomeNumberV27,#ljwMobileNumberV25{display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0 1.2mm!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#172627!important;-webkit-text-fill-color:#172627!important;font:900 10pt "Malgun Gothic","Noto Sans KR",Arial,sans-serif!important;letter-spacing:.12mm!important;text-align:left!important;pointer-events:none!important}'+
-    '#ljwHomeNumberV27::placeholder,#ljwMobileNumberV25::placeholder{color:transparent!important}'+
-    '@media print{#ljwHomeNumberV27,#ljwMobileNumberV25{color:#000!important;-webkit-text-fill-color:#000!important}}';
+    '#ljwHomeNumberV27,#ljwWorkNumberV28,#ljwMobileNumberV25{display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0 1.2mm!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:#172627!important;-webkit-text-fill-color:#172627!important;font:900 10pt "Malgun Gothic","Noto Sans KR",Arial,sans-serif!important;letter-spacing:.12mm!important;text-align:left!important;pointer-events:none!important}'+
+    '#ljwHomeNumberV27::placeholder,#ljwWorkNumberV28::placeholder,#ljwMobileNumberV25::placeholder{color:transparent!important}'+
+    '@media print{#ljwHomeNumberV27,#ljwWorkNumberV28,#ljwMobileNumberV25{color:#000!important;-webkit-text-fill-color:#000!important}}';
   doc.head.appendChild(style);
   resident.removeAttribute('placeholder');resident.placeholder='';
   const digitCells=[...residentBox.querySelectorAll('.resident > span')];
@@ -75,6 +83,12 @@ function installV27(){
     home.dispatchEvent(new Event('change',{bubbles:true}));
   }
   window.__LJW_SET_HOME_PHONE_V27__=setHome;
+  function setWork(value){
+    const formatted=formatPhone(value);
+    work.value=formatted;work.setAttribute('value',formatted);
+    work.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  window.__LJW_SET_WORK_PHONE_V28__=setWork;
   function savedHome(){
     if(home.getAttribute('value'))return home.getAttribute('value');
     try{const data=JSON.parse(doc.getElementById('embeddedChartData')?.textContent||'{}');
@@ -85,6 +99,16 @@ function installV27(){
     return '';
   }
   setHome(savedHome());
+  function savedWork(){
+    if(work.getAttribute('value'))return work.getAttribute('value');
+    try{const data=JSON.parse(doc.getElementById('embeddedChartData')?.textContent||'{}');
+      if(data.meta?.workPhone)return data.meta.workPhone;}catch(_){}
+    try{const data=JSON.parse(window.name||'{}');if(data.chartState?.meta?.workPhone)return data.chartState.meta.workPhone;}catch(_){}
+    try{const data=JSON.parse(window.parent.document.getElementById('integratedState')?.textContent||'{}');
+      if(data.chartReturnPayload?.chartState?.meta?.workPhone)return data.chartReturnPayload.chartState.meta.workPhone;}catch(_){}
+    return '';
+  }
+  setWork(savedWork());
   function bridge(){
     try{return window.ClinicAndroid||window.parent?.ClinicAndroid||window.top?.ClinicAndroid||null;}
     catch(_){return window.ClinicAndroid||null;}
@@ -94,14 +118,15 @@ function installV27(){
     if(kind===lastOpened&&Date.now()-lastAt<550)return;
     lastOpened=kind;lastAt=Date.now();
     const current=kind==='resident'?residentDigits(resident.value||resident.dataset.ljwResidentValue||''):
-      digitsPhone(kind==='homePhone'?home.value:mobile.value);
+      digitsPhone(kind==='homePhone'?home.value:kind==='workPhone'?work.value:mobile.value);
     const nativeBridge=bridge();
     if(nativeBridge&&typeof nativeBridge.openNativePatientInput==='function')nativeBridge.openNativePatientInput(kind,current);
     else{
-      const v=window.prompt(kind==='resident'?'주민번호 입력':kind==='homePhone'?'집전화 입력':'휴대폰 입력',current);
+      const v=window.prompt(kind==='resident'?'주민번호 입력':kind==='homePhone'?'집전화 입력':kind==='workPhone'?'직장전화 입력':'휴대폰 입력',current);
       if(v!==null){
         if(kind==='resident')window.__LJW_SET_RESIDENT_NUMBER_V23__?.(v,true);
         else if(kind==='homePhone')setHome(v);
+        else if(kind==='workPhone')setWork(v);
         else window.__LJW_SET_PHONE_NUMBER_V25__?.(v);
       }
     }
@@ -118,6 +143,7 @@ function installV27(){
     let kind='';
     if(within(event,residentBox)||within(event,residentLabel))kind='resident';
     else if(within(event,homeCell))kind='homePhone';
+    else if(within(event,workCell))kind='workPhone';
     else if(within(event,mobileCell))kind='phone';
     if(!kind)return;
     event.preventDefault();event.stopImmediatePropagation();openField(kind);
@@ -128,20 +154,22 @@ function installV27(){
   doc.addEventListener('keydown',event=>{
     if(event.key!=='Enter'&&event.key!==' ')return;
     const t=event.target;
-    if(t===resident||t===home||t===mobile){event.preventDefault();openField(t===resident?'resident':t===home?'homePhone':'phone');}
+    if(t===resident||t===home||t===work||t===mobile){event.preventDefault();openField(t===resident?'resident':t===home?'homePhone':t===work?'workPhone':'phone');}
   },true);
   window.addEventListener('message',event=>{
     const data=event.data||{};
     if(data.type==='LJW_NATIVE_PATIENT_INPUT_RESULT'&&data.fieldType==='homePhone')setHome(data.value);
+    if(data.type==='LJW_NATIVE_PATIENT_INPUT_RESULT'&&data.fieldType==='workPhone')setWork(data.value);
     if(data.type==='LJW_APPLY_CHART_RETURN'&&data.payload){
       setHome(data.payload.chartState?.meta?.homePhone||'');
+      setWork(data.payload.chartState?.meta?.workPhone||'');
       setTimeout(renderResident,80);
     }
   });
   doc.getElementById('newChart')?.addEventListener('click',()=>{
     const hadValue=Boolean(resident.value||doc.getElementById('chartPatientName')?.value);
     setTimeout(()=>{
-      if(hadValue&&!resident.value&&!doc.getElementById('chartPatientName')?.value)setHome('');
+      if(hadValue&&!resident.value&&!doc.getElementById('chartPatientName')?.value){setHome('');setWork('');}
       renderResident();
     },130);
   });
