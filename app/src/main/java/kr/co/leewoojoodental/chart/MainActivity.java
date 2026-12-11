@@ -497,6 +497,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void openNativePatientInput(String type,String currentValue){
             runOnUiThread(()->showNativePatientInput(type,currentValue));
         }
+        @JavascriptInterface public void requestExit(){
+            runOnUiThread(()->{
+                if(isFinishing())return;
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("이우주치과 차트 종료")
+                        .setMessage("저장하지 않은 내용은 사라질 수 있습니다. 앱을 종료하시겠습니까?")
+                        .setPositiveButton("종료",(dialog,which)->finish())
+                        .setNegativeButton("취소",null)
+                        .show();
+            });
+        }
         @JavascriptInterface public void showSoftKeyboard(){
             runOnUiThread(()->{
                 if(webView==null)return;
