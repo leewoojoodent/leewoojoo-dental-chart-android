@@ -15,9 +15,11 @@ function installPatientContactsV25(){
   const style=doc.createElement('style');
   style.id='ljwPatientContactsStyleV25';
   style.textContent='#ljwResidentDigitsOverlayV23{display:none!important}'+
+    '.ljw-main-keyboard-button[data-for="chartResidentNumber"]{display:none!important;visibility:hidden!important;pointer-events:none!important}'+
+    '#ljwPhoneHitV26{position:absolute!important;z-index:2147483003!important;background:transparent!important;pointer-events:auto!important;touch-action:manipulation!important}'+
     '.res-box .resident>span{color:#172627!important;-webkit-text-fill-color:#172627!important;font-weight:900!important;visibility:visible!important;opacity:1!important;line-height:1!important}'+
     '#ljwMobileNumberV25{box-sizing:border-box!important;display:block!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0 1.2mm!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#172627!important;-webkit-text-fill-color:#172627!important;font-family:"Malgun Gothic","Noto Sans KR",Arial,sans-serif!important;font-size:10pt!important;font-weight:900!important;letter-spacing:.15mm!important;text-align:left!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;position:relative!important;z-index:300!important}'+
-    '@media print{#ljwMobileNumberV25{color:#000!important;-webkit-text-fill-color:#000!important}#ljwMobileNumberV25::placeholder{color:transparent!important}}';
+    '@media print{#ljwPhoneHitV26{display:none!important}#ljwMobileNumberV25{color:#000!important;-webkit-text-fill-color:#000!important}#ljwMobileNumberV25::placeholder{color:transparent!important}}';
   doc.head.appendChild(style);
 
   const digits13=value=>String(value||'').replace(/\D/g,'').slice(0,13);
@@ -84,6 +86,38 @@ function installPatientContactsV25(){
   for(const kind of ['pointerdown','click']){
     phone.addEventListener(kind,event=>{event.preventDefault();event.stopImmediatePropagation();openPhone();},true);
   }
+  // Put a transparent touch surface over the *existing* phone blank. It
+  // avoids the handwriting layer swallowing taps without drawing any icon
+  // over the printed number.
+  let phoneHit=doc.getElementById('ljwPhoneHitV26');
+  if(!phoneHit){
+    phoneHit=doc.createElement('div');
+    phoneHit.id='ljwPhoneHitV26';
+    phoneHit.setAttribute('role','button');
+    phoneHit.setAttribute('aria-label','휴대폰 번호 입력');
+    phoneHit.tabIndex=0;
+    page.appendChild(phoneHit);
+  }
+  function positionPhoneHit(){
+    const parentRect=page.getBoundingClientRect();
+    const rect=phoneCell.getBoundingClientRect();
+    if(rect.width<20||rect.height<8){phoneHit.style.display='none';return;}
+    phoneHit.style.display='block';
+    phoneHit.style.left=(rect.left-parentRect.left+page.scrollLeft)+'px';
+    phoneHit.style.top=(rect.top-parentRect.top+page.scrollTop)+'px';
+    phoneHit.style.width=rect.width+'px';
+    phoneHit.style.height=rect.height+'px';
+  }
+  for(const kind of ['pointerdown','click']){
+    phoneHit.addEventListener(kind,event=>{event.preventDefault();event.stopImmediatePropagation();openPhone();},true);
+  }
+  phoneHit.addEventListener('keydown',event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();openPhone();}
+  });
+  positionPhoneHit();
+  window.addEventListener('resize',positionPhoneHit);
+  if(typeof ResizeObserver==='function')new ResizeObserver(positionPhoneHit).observe(page);
+  setInterval(positionPhoneHit,550);
   window.addEventListener('message',event=>{
     const msg=event.data||{};
     if(msg.type==='LJW_NATIVE_PATIENT_INPUT_RESULT'&&msg.fieldType==='phone')setPhone(msg.value);
