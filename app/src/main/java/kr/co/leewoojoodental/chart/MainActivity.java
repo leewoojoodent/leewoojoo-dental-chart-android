@@ -318,7 +318,8 @@ public class MainActivity extends Activity {
         final boolean address="address".equals(type);
         final boolean phone="phone".equals(type);
         final boolean homePhone="homePhone".equals(type);
-        final String title=resident?"주민등록번호 입력":(address?"주소 입력":(phone?"휴대폰 번호 입력":(homePhone?"집전화 번호 입력":"이름 입력")));
+        final boolean workPhone="workPhone".equals(type);
+        final String title=resident?"주민등록번호 입력":(address?"주소 입력":(phone?"휴대폰 번호 입력":(homePhone?"집전화 번호 입력":(workPhone?"직장전화 번호 입력":"이름 입력"))));
 
         LinearLayout box=new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -363,13 +364,13 @@ public class MainActivity extends Activity {
                     counter.setTextColor(clean.length()==13?Color.rgb(8,127,134):Color.rgb(177,34,34));
                 }
             });
-        }else if(phone||homePhone){
+        }else if(phone||homePhone||workPhone){
             input.setInputType(InputType.TYPE_CLASS_PHONE);
             input.setSingleLine(true);
             input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(13)});
-            input.setHint(homePhone?"02-1234-5678":"010-1234-5678");
+            input.setHint((homePhone||workPhone)?"02-1234-5678":"010-1234-5678");
             input.setText(currentValue==null?"":currentValue);
-            counter.setText(homePhone?"집전화 번호를 숫자로 입력하세요.":"휴대폰 번호를 숫자로 입력하세요.");
+            counter.setText(homePhone?"집전화 번호를 숫자로 입력하세요.":(workPhone?"직장전화 번호를 숫자로 입력하세요.":"휴대폰 번호를 숫자로 입력하세요."));
         }else if(address){
             input.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_MULTI_LINE|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
             input.setSingleLine(false);
@@ -405,10 +406,10 @@ public class MainActivity extends Activity {
                         return;
                     }
                 }
-                if(phone||homePhone){
+                if(phone||homePhone||workPhone){
                     value=value.replaceAll("\\D","");
-                    if(!value.isEmpty()&&((phone&&(value.length()!=10&&value.length()!=11))||(homePhone&&(value.length()<9||value.length()>11)))){
-                        input.setError(homePhone?"집전화 번호 9~11자리를 입력해 주세요.":"휴대폰 번호 10~11자리를 입력해 주세요.");
+                    if(!value.isEmpty()&&((phone&&(value.length()!=10&&value.length()!=11))||((homePhone||workPhone)&&(value.length()<9||value.length()>11)))){
+                        input.setError(homePhone?"집전화 번호 9~11자리를 입력해 주세요.":(workPhone?"직장전화 번호 9~11자리를 입력해 주세요.":"휴대폰 번호 10~11자리를 입력해 주세요."));
                         input.requestFocus();
                         return;
                     }
